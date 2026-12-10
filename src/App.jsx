@@ -1,0 +1,51 @@
+import { useEffect } from 'react';
+import { Routes, Route, useLocation } from 'react-router';
+import { useSelector } from 'react-redux';
+import Header from './components/layout/Header';
+import Footer from './components/layout/Footer';
+import WhatsAppButton from './components/common/WhatsAppButton';
+import Home from './pages/Home';
+import About from './pages/About';
+import Admission from './pages/Admission';
+import Notice from './pages/Notice';
+import Staff from './pages/Staff';
+import Students from './pages/Students';
+import Blog from './pages/Blog';
+import Gallery from './pages/Gallery';
+import Contact from './pages/Contact';
+
+export default function App() {
+  const lang = useSelector((s) => s.ui.lang);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    localStorage.setItem('lang', lang);
+  }, [lang]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return (
+    <>
+      <Header />
+      <main>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/admission" element={<Admission />} />
+          <Route path="/notice" element={<Notice />} />
+          <Route path="/man-power" element={<Staff />} />
+          <Route path="/student-profile" element={<Students />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/gallery" element={<Gallery />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+      </main>
+      <Footer />
+      <WhatsAppButton />
+    </>
+  );
+}
