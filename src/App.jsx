@@ -12,6 +12,8 @@ import Staff from './pages/Staff';
 import Students from './pages/Students';
 import Blog from './pages/Blog';
 import Gallery from './pages/Gallery';
+import BlogDetails from './pages/BlogDetails';
+import NoticeDetail from './pages/NoticeDetail';
 import Contact from './pages/Contact';
 
 export default function App() {
@@ -39,6 +41,8 @@ export default function App() {
           <Route path="/man-power" element={<Staff />} />
           <Route path="/student-profile" element={<Students />} />
           <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:id" element={<BlogDetails />} />
+          <Route path="/notice-detail/:id" element={<NoticeDetail />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<Home />} />

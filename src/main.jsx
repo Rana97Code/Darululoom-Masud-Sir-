@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router';
 import { store } from './app/store';
 import App from './App';
 import './styles/index.css';
+import './styles/theme.css';
 
 createRoot(document.getElementById('root')).render(
   <Provider store={store}><BrowserRouter><App /></BrowserRouter></Provider>

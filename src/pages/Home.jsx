@@ -1,33 +1,60 @@
 import { Link } from 'react-router';
-import Hero from '../components/home/Hero';
+import Async from '../components/common/Async';
 import Section from '../components/common/Section';
-import CardGrid from '../components/common/CardGrid';
-import { facilities, notices, events, programs, stats } from '../data/content';
+import Carousel from '../components/common/Carousel';
+import NoticeBoard from '../components/home/NoticeBoard';
+import PhotoGallery from '../components/home/PhotoGallery';
+import Stats from '../components/home/Stats';
+import { useGetHomeQuery } from '../services/api';
 import useT from '../hooks/useT';
-
-const blocks = [
-  [['আমাদের সুবিধাসমূহ', 'Our facilities', 'مرافقنا'], facilities],
-  [['সর্বশেষ নোটিশ', 'Latest notices', 'آخر الإعلانات'], notices, '/notice'],
-  [['সর্বশেষ আয়োজন', 'Latest events', 'آخر الفعاليات'], events, '/notice'],
-  [['আমাদের বিভাগসমূহ', 'Our programs', 'برامجنا'], programs],
-];
 
 export default function Home() {
   const t = useT();
   return (
-    <>
-      <Hero />
-      {blocks.map(([title, items, more], i) => (
-        <Section key={title[1]} title={t(title)} tint={i % 2}>
-          <CardGrid items={items} />
-          {more && <Link className="more" to={more}>{t(['আরও দেখুন', 'See more', 'المزيد'])}</Link>}
-        </Section>
-      ))}
-      <Section title={t(['বর্তমান পরিসংখ্যান', 'Our strength', 'إحصائيات'])}>
-        <dl className="grid stats">
-          {stats.map((s) => <div key={s.label}><dt><s.icon size={20} /> {s.label}</dt><dd>{s.value}</dd></div>)}
-        </dl>
-      </Section>
-    </>
+    <Async query={useGetHomeQuery()}>
+      {(d) => (
+        <>
+          <section className="heroban" style={{ backgroundImage: `linear-gradient(#051f1a88,#051f1abb),url(${d.hero.image})` }}>
+            <div className="wrap">
+              <h1>{t(d.hero.title)}</h1>
+              <p>{t(d.hero.text)}</p>
+            </div>
+          </section>
+          <Section title="ourFacilities" tint>
+            <Carousel>
+              {d.facilities.map((f, i) => (
+                <article key={i} className={`slide pcard pad card-tone-${['emerald', 'sand', 'sky'][i % 3]}`}>
+                  <h3>{t(f.title)}</h3>
+                  <p>{t(f.text)}</p>
+                </article>
+              ))}
+            </Carousel>
+          </Section>
+          <Section>
+            <div className="two">
+              <NoticeBoard title="latestNotices" items={d.notices} tone="sand" />
+              <NoticeBoard title="latestEvents" items={d.events} tone="sky" />
+            </div>
+          </Section>
+          <Section title="ourPrograms" tint>
+            <Carousel>
+              {d.programs.map((p, i) => (
+                <article key={i} className={`slide third pcard card-tone-${['emerald', 'sky', 'sand'][i % 3]}`}>
+                  {p.image ? <img src={p.image} alt={t(p.title)} loading="lazy" /> : <div className="noimg">{t('noImage')}</div>}
+                  <h3>{t(p.title)}</h3>
+                  <Link className="btn solid" to="/admission">{t('admissionInfo')}</Link>
+                </article>
+              ))}
+            </Carousel>
+          </Section>
+          <Section title="photoGallery">
+            <PhotoGallery {...d.gallery} />
+          </Section>
+          <Section title="currentStats" tint>
+            <Stats items={d.stats} />
+          </Section>
+        </>
+      )}
+    </Async>
   );
 }

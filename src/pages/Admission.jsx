@@ -1,29 +1,76 @@
-import { GraduationCap, Check } from 'lucide-react';
+import Async from '../components/common/Async';
 import PageHeader from '../components/common/PageHeader';
 import Section from '../components/common/Section';
-import InquiryForm from '../components/common/InquiryForm';
-import { programs } from '../data/content';
+import Accordion from '../components/common/Accordion';
+import { useGetAdmissionQuery } from '../services/api';
+import useT from '../hooks/useT';
 
-const steps = ['Send the inquiry form', 'Visit with your child', 'Sit the placement assessment', 'Submit documents and enrol'];
-const documents = ['Birth certificate copy', 'Passport-size photos', 'Guardian ID copy', 'Previous school certificate'];
-const faqs = [['Is there a hostel?', 'Please confirm seat availability with the office.'], ['What are the fees?', 'Contact the office for the current fee list.']];
+const FeeTable = ({ rows }) => {
+  const t = useT();
+  return (
+    <div className="scroll">
+      <table className="fee">
+        <thead>
+          <tr>
+            <th>{t('programName')}</th>
+            <th>{t('duration')}</th>
+            <th>{t('monthlyMale')}</th>
+            <th>{t('monthlyFemale')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              <td>{t(r.program)}</td>
+              <td>{t(r.duration)}</td>
+              <td><bdi>{t(r.male)}</bdi></td>
+              <td><bdi>{t(r.female)}</bdi></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
 
 export default function Admission() {
+  const t = useT();
   return (
     <>
-      <PageHeader path="/admission" icon={GraduationCap} intro="Four steps from first message to first class." />
-      <Section title="How to apply"><ol className="grid steps">{steps.map((s) => <li key={s} className="card">{s}</li>)}</ol></Section>
-      <Section tint>
-        <div className="split">
-          <div>
-            <h2>Documents to bring</h2>
-            <ul className="checks">{documents.map((d) => <li key={d}><Check size={18} /> {d}</li>)}</ul>
-            <h2>Common questions</h2>
-            {faqs.map(([q, a]) => <details key={q} className="card"><summary>{q}</summary><p>{a}</p></details>)}
-          </div>
-          <InquiryForm subject="ADMISSION" fields={[['Student name'], ['Guardian name'], ['Age', 'number'], ['Class', 'select', programs.map((p) => p.title)], ['Phone', 'tel']]} />
-        </div>
-      </Section>
+      <PageHeader path="/admission" />
+      <Async query={useGetAdmissionQuery()}>
+        {(d) => (
+          <>
+            <Section title="welcomeAdmission">
+              <div className="timeline">
+                <div className="titem">
+                  <article className="tcard">
+                    <h3>{t('admissionEligibility')}</h3>
+                    <p>{t(d.eligibility)}</p>
+                  </article>
+                </div>
+                <div className="titem second">
+                  <article className="tcard">
+                    <h3>{t('requiredDocuments')}</h3>
+                    <ul>
+                      {d.documents.map((x, i) => <li key={i}>{t(x)}</li>)}
+                    </ul>
+                  </article>
+                </div>
+              </div>
+            </Section>
+            <Section title="feeStructure" tint>
+              <Accordion
+                openFirst
+                items={d.fees.map((f) => ({
+                  title: f.title,
+                  body: <FeeTable rows={f.rows} />,
+                }))}
+              />
+            </Section>
+          </>
+        )}
+      </Async>
     </>
   );
 }

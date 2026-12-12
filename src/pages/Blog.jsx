@@ -1,14 +1,22 @@
-import { PenLine } from 'lucide-react';
+import Async from '../components/common/Async';
 import PageHeader from '../components/common/PageHeader';
 import Section from '../components/common/Section';
-import PostList from '../components/common/PostList';
-import { articles } from '../data/content';
+import BlogCard from '../components/common/BlogCard';
+import { useGetPostsQuery } from '../services/api';
 
 export default function Blog() {
   return (
     <>
-      <PageHeader path="/blog" icon={PenLine} intro="Articles on learning, character and family." />
-      <Section><PostList posts={articles} className="grid" /></Section>
+      <PageHeader title="blogList" />
+      <Section>
+        <Async query={useGetPostsQuery()}>
+          {(posts) => (
+            <div className="bgrid">
+              {posts.map((p) => <BlogCard key={p.id} post={p} />)}
+            </div>
+          )}
+        </Async>
+      </Section>
     </>
   );
 }
