@@ -9,7 +9,7 @@ export const site = {
     'Village: Moniram, PS: Sundargonj, Union: Bamandanga, Gaibandha-5721',
     'القرية: منيرام، المركز: سوندارغونج، الاتحاد: باماندانغا، غايباندا-٥٧٢١',
   ],
-  logo: '/images/logo.svg',
+  logo: '/images/logo.png',
   email: 'info@darululoom-islamia.org',
   about: [
     'শুধুমাত্র একটি প্রচলিত মাদ্রাসা নয়, বরং একটি পূর্ণাঙ্গ ইসলামি জীবনব্যবস্থা। ইনশাআল্লাহ, আপনার সন্তানের সুন্দর ভবিষ্যৎ গড়ে তোলা আমাদের দায়িত্ব।',
