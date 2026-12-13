@@ -2,6 +2,7 @@ import Async from '../components/common/Async';
 import PageHeader from '../components/common/PageHeader';
 import Section from '../components/common/Section';
 import Accordion from '../components/common/Accordion';
+import ScrollReveal from '../components/common/ScrollReveal';
 import { useGetAdmissionQuery } from '../services/api';
 import useT from '../hooks/useT';
 
@@ -37,37 +38,45 @@ export default function Admission() {
   const t = useT();
   return (
     <>
-      <PageHeader path="/admission" />
+      <ScrollReveal immediate>
+        <PageHeader path="/admission" />
+      </ScrollReveal>
+
       <Async query={useGetAdmissionQuery()}>
         {(d) => (
           <>
-            <Section title="welcomeAdmission">
-              <div className="timeline">
-                <div className="titem">
-                  <article className="tcard">
-                    <h3>{t('admissionEligibility')}</h3>
-                    <p>{t(d.eligibility)}</p>
-                  </article>
+            <ScrollReveal>
+              <Section title="welcomeAdmission">
+                <div className="timeline">
+                  <div className="titem">
+                    <article className="tcard">
+                      <h3>{t('admissionEligibility')}</h3>
+                      <p>{t(d.eligibility)}</p>
+                    </article>
+                  </div>
+                  <div className="titem second">
+                    <article className="tcard">
+                      <h3>{t('requiredDocuments')}</h3>
+                      <ul>
+                        {d.documents.map((x, i) => <li key={i}>{t(x)}</li>)}
+                      </ul>
+                    </article>
+                  </div>
                 </div>
-                <div className="titem second">
-                  <article className="tcard">
-                    <h3>{t('requiredDocuments')}</h3>
-                    <ul>
-                      {d.documents.map((x, i) => <li key={i}>{t(x)}</li>)}
-                    </ul>
-                  </article>
-                </div>
-              </div>
-            </Section>
-            <Section title="feeStructure" tint>
-              <Accordion
-                openFirst
-                items={d.fees.map((f) => ({
-                  title: f.title,
-                  body: <FeeTable rows={f.rows} />,
-                }))}
-              />
-            </Section>
+              </Section>
+            </ScrollReveal>
+
+            <ScrollReveal delay={80}>
+              <Section title="feeStructure" tint>
+                <Accordion
+                  openFirst
+                  items={d.fees.map((f) => ({
+                    title: f.title,
+                    body: <FeeTable rows={f.rows} />,
+                  }))}
+                />
+              </Section>
+            </ScrollReveal>
           </>
         )}
       </Async>

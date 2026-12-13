@@ -13,7 +13,7 @@ export default function PostList({ posts, className }) {
         {filter.found.map((p, idx) => (
           <details key={idx} className="card card-tone-sand">
             <summary>
-              {p.image && <img className="cover" src={p.image} alt="" />}
+              {p.image && <img className="cover" src={p.image} alt="" loading="lazy"  decoding="async"  />}
               <small><CalendarDays size={15} /> <bdi>{p.date}</bdi>, {t(p.category)}</small>
               <h3>{t(p.title)}</h3>
               <ChevronDown className="chev" />

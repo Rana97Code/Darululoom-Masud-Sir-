@@ -6,7 +6,7 @@ export default function BlogCard({ post }) {
   const t = useT();
   return (
     <article className="bcard card-tone-ivory">
-      <img src={post.image} alt={t(post.title)} loading="lazy" />
+      <img src={post.image} alt={t(post.title)} loading="lazy"  decoding="async" />
       <div>
         <div className="meta">
           <span><User size={14} /> {t(post.author)}</span>

@@ -15,6 +15,8 @@ import Gallery from './pages/Gallery';
 import BlogDetails from './pages/BlogDetails';
 import NoticeDetail from './pages/NoticeDetail';
 import Contact from './pages/Contact';
+import ErrorBoundary from './components/common/ErrorBoundary';
+import ErrorPage from './pages/ErrorPage';
 
 export default function App() {
   const lang = useSelector((s) => s.ui.lang);
@@ -33,20 +35,23 @@ export default function App() {
     <>
       <Header />
       <main>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/admission" element={<Admission />} />
-          <Route path="/notice" element={<Notice />} />
-          <Route path="/man-power" element={<Staff />} />
-          <Route path="/student-profile" element={<Students />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:id" element={<BlogDetails />} />
-          <Route path="/notice-detail/:id" element={<NoticeDetail />} />
-          <Route path="/gallery" element={<Gallery />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="*" element={<Home />} />
-        </Routes>
+        <ErrorBoundary key={pathname}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/admission" element={<Admission />} />
+            <Route path="/notice" element={<Notice />} />
+            <Route path="/man-power" element={<Staff />} />
+            <Route path="/student-profile" element={<Students />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:id" element={<BlogDetails />} />
+            <Route path="/notice-detail/:id" element={<NoticeDetail />} />
+            <Route path="/gallery" element={<Gallery />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="*" element={<Home />} />
+            <Route path="*" element={<ErrorPage code={404} />} />
+          </Routes>
+        </ErrorBoundary>
       </main>
       <Footer />
       <WhatsAppButton />

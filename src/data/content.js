@@ -92,13 +92,14 @@ export const uiText = {
 export const nav = [
   ['/', ['হোম', 'Home', 'الرئيسية']],
   ['/about', ['পরিচিতি', 'About Us', 'من نحن']],
-  ['/contact', ['যোগাযোগ', 'Contact', 'اتصل بنا']],
   ['/notice', ['নোটিশ বোর্ড', 'Notice Board', 'الإعلانات']],
   ['/admission', ['ভর্তি', 'Admission', 'القبول']],
   ['/man-power', ['জনবল', 'Man Power', 'الموظفون']],
   ['/student-profile', ['শিক্ষার্থী প্রোফাইল', 'Students Profile', 'ملف الطلاب']],
   ['/blog', ['ব্লগ', 'Blog', 'المدونة']],
   ['/gallery', ['গ্যালারি', 'Gallery', 'المعرض']],
+  ['/contact', ['যোগাযোগ', 'Contact', 'اتصل بنا']],
+
 ];
 
 export const allNotices = [

@@ -2,6 +2,7 @@ import { Phone, MapPin, MessageCircle } from 'lucide-react';
 import PageHeader from '../components/common/PageHeader';
 import Section from '../components/common/Section';
 import InquiryForm from '../components/common/InquiryForm';
+import ScrollReveal from '../components/common/ScrollReveal';
 import { site } from '../data/content';
 import useT from '../hooks/useT';
 
@@ -17,27 +18,35 @@ export default function Contact() {
 
   return (
     <>
-      <PageHeader path="/contact" intro="contactIntro" />
-      <Section>
-        <div className="grid">
-          {ways.map(([Icon, title, text, href, tone]) => (
-            <a key={title} className={`card center card-tone-${tone}`} href={href}>
-              <span className="icon"><Icon /></span>
-              <h3>{title}</h3>
-              <p><bdi>{text}</bdi></p>
-            </a>
-          ))}
-        </div>
-      </Section>
-      <Section title="sendMessageTitle" tint>
-        <div className="split">
-          <InquiryForm
-            subject="CONTACT"
-            fields={[['nameLabel'], ['phoneLabel', 'tel'], ['messageLabel', 'textarea']]}
-          />
-          <iframe title="Map of the area" src={map} loading="lazy" />
-        </div>
-      </Section>
+      <ScrollReveal immediate>
+        <PageHeader path="/contact" intro="contactIntro" />
+      </ScrollReveal>
+
+      <ScrollReveal>
+        <Section>
+          <div className="grid">
+            {ways.map(([Icon, title, text, href, tone]) => (
+              <a key={title} className={`card center card-tone-${tone}`} href={href}>
+                <span className="icon"><Icon /></span>
+                <h3>{title}</h3>
+                <p><bdi>{text}</bdi></p>
+              </a>
+            ))}
+          </div>
+        </Section>
+      </ScrollReveal>
+
+      <ScrollReveal delay={80}>
+        <Section title="sendMessageTitle" tint>
+          <div className="split">
+            <InquiryForm
+              subject="CONTACT"
+              fields={[['nameLabel'], ['phoneLabel', 'tel'], ['messageLabel', 'textarea']]}
+            />
+            <iframe title="Map of the area" src={map} loading="lazy" />
+          </div>
+        </Section>
+      </ScrollReveal>
     </>
   );
 }

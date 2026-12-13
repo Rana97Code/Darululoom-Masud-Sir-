@@ -19,7 +19,7 @@ export default function PhotoGallery({ tabs, photos }) {
         })}
       </div>
       <div className="photos card-tone-ivory">
-        {shown.map((p) => <img key={p.id} src={p.image} alt="" loading="lazy" />)}
+        {shown.map((p) => <img key={p.id} src={p.image} alt="" loading="lazy"  decoding="async"  />)}
       </div>
     </>
   );

@@ -34,7 +34,7 @@ export default function Footer() {
       </div>
       <div className="wrap fcols">
         <div>
-          <img src={site.logo} alt="" width="96" height="96" />
+          <img src={site.logo} alt="" width="96" height="100" loading="lazy"  decoding="async"  />
           <p>{t(site.about)}</p>
           <h3>{t('followUs')}</h3>
           <p className="socials">
