@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { Menu, X, Phone, Mail, ArrowUp } from 'lucide-react';
@@ -16,13 +16,31 @@ export default function Header() {
   const { lang, menuOpen } = useSelector((s) => s.ui);
   const dispatch = useDispatch();
   const t = useT();
+
+  const topRef = useRef(null);
+  const navRef = useRef(null);
+  const [isSticky, setIsSticky] = useState(false);
+  const [navHeight, setNavHeight] = useState(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setShowScrollTop(window.scrollY > 250);
+    const onScroll = () => {
+      const topHeight = topRef.current ? topRef.current.offsetHeight : 100;
+      if (navRef.current && !isSticky) {
+        setNavHeight(navRef.current.offsetHeight);
+      }
+      setIsSticky(window.scrollY >= topHeight);
+      setShowScrollTop(window.scrollY > 250);
+    };
+
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [isSticky]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -43,9 +61,9 @@ export default function Header() {
   return (
     <>
       <header className="site-header" dir="ltr">
-        <div className="wrap top">
+        <div className="wrap top" ref={topRef}>
           <Link to="/" className="brand" onClick={() => dispatch(closeMenu())}>
-            <img src={site.logo} loading="lazy"  decoding="async"  alt="Darul Uloom Islamia Logo" />
+            <img src={site.logo} decoding="async" alt="Darul Uloom Islamia Logo" />
             <div className="brand-names">
               <span className="bn-name">{site.name[0]}</span>
               <span className="ar-name" lang="ar">{site.name[2]}</span>
@@ -81,7 +99,13 @@ export default function Header() {
           </div>
         </div>
 
-        <nav className={menuOpen ? 'menu open' : 'menu'}>
+        {/* Spacer prevents page jump when .menu becomes fixed */}
+        {isSticky && <div style={{ height: navHeight }} aria-hidden="true" />}
+
+        <nav
+          ref={navRef}
+          className={`menu${menuOpen ? ' open' : ''}${isSticky ? ' is-sticky' : ''}`}
+        >
           <div className="wrap">
             <div className="mobile-langs" role="group" aria-label="Mobile language selector">
               {renderLangButtons()}
