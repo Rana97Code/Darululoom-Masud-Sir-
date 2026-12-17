@@ -69,22 +69,26 @@ export default function Gallery() {
 
           <BlurFilterGrid
             className="grid gallery-grid"
-            batchKey={filter.animBatch}
-            staggerStep={0.08}
+            // batchKey={filter.animBatch}
+            staggerStep={0.07}
           >
             {visiblePhotos.map((p, idx) => {
-              const key = `${filter.animBatch}-${p.id ?? idx}`;
+              const baseId = p.id ?? p.src ?? idx;
+              const renderKey = `${filter.animBatch}-${baseId}`;
               return (
                 <BlurFilterItem
-                  key={key}
-                  itemKey={key}
+                  key={renderKey}
+                  itemKey={renderKey}
                   as="button"
                   type="button"
+                  index={idx}
                   className="tile card-tone-emerald"
+                  softStart
+                  slow
                   onClick={() => setOpen(p)}
                 >
                   <div className="tile-media">
-                    <Photo p={p} />
+                    <Photo p={p} eager />
                     <span className="tile-zoom" aria-hidden="true">
                       <ZoomIn size={18} />
                     </span>

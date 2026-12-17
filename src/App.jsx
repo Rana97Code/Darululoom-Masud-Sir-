@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router';
 import { useSelector } from 'react-redux';
-import { MotionConfig } from 'motion/react';
+import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import WhatsAppButton from './components/common/WhatsAppButton';
@@ -19,48 +19,64 @@ import Contact from './pages/Contact';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import ErrorPage from './pages/ErrorPage';
 
+const PAGE_EASE = [0.22, 1, 0.36, 1];
+
 export default function App() {
   const lang = useSelector((s) => s.ui.lang);
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     localStorage.setItem('lang', lang);
   }, [lang]);
+
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [pathname]);
 
   return (
-    <>
     <MotionConfig
       reducedMotion="user"
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.55, ease: PAGE_EASE }}
     >
       <Header />
       <main>
-        <ErrorBoundary key={pathname}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/admission" element={<Admission />} />
-            <Route path="/notice" element={<Notice />} />
-            <Route path="/man-power" element={<Staff />} />
-            <Route path="/student-profile" element={<Students />} />
-            <Route path="/blog" element={<Blog />} />
-            <Route path="/blog/:id" element={<BlogDetails />} />
-            <Route path="/notice-detail/:id" element={<NoticeDetail />} />
-            <Route path="/gallery" element={<Gallery />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="*" element={<Home />} />
-            <Route path="*" element={<ErrorPage code={404} />} />
-          </Routes>
-        </ErrorBoundary>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={pathname}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={
+              reduced
+                ? { duration: 0.15 }
+                : { duration: 0.55, ease: PAGE_EASE }
+            }
+          >
+            <ErrorBoundary key={pathname}>
+              <Routes location={location}>
+                <Route path="/" element={<Home />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/admission" element={<Admission />} />
+                <Route path="/notice" element={<Notice />} />
+                <Route path="/man-power" element={<Staff />} />
+                <Route path="/student-profile" element={<Students />} />
+                <Route path="/blog" element={<Blog />} />
+                <Route path="/blog/:id" element={<BlogDetails />} />
+                <Route path="/notice-detail/:id" element={<NoticeDetail />} />
+                <Route path="/gallery" element={<Gallery />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="*" element={<ErrorPage code={404} />} />
+              </Routes>
+            </ErrorBoundary>
+          </motion.div>
+        </AnimatePresence>
       </main>
       <Footer />
       <WhatsAppButton />
-      </MotionConfig>
-    </>
+    </MotionConfig>
   );
 }

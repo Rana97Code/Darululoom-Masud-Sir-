@@ -57,28 +57,13 @@ const filterItemVariants = {
 export function BlurFilterGrid({
   children,
   className = '',
-  batchKey,
-  staggerStep = 0.07,
   as = 'div',
 }) {
   const MotionTag = motion[as] || motion.div;
 
   return (
-    <MotionTag
-      key={batchKey}
-      className={className}
-      initial="hidden"
-      animate="visible"
-      variants={{
-        hidden: {},
-        visible: {
-          transition: {
-            staggerChildren: staggerStep,
-          },
-        },
-      }}
-    >
-      <AnimatePresence mode="popLayout">
+    <MotionTag className={className}>
+      <AnimatePresence initial={false}>
         {children}
       </AnimatePresence>
     </MotionTag>
@@ -88,27 +73,31 @@ export function BlurFilterGrid({
 export function BlurFilterItem({
   children,
   itemKey,
+  index = 0,
   className = '',
   as = 'div',
   onClick,
   type,
+  softStart = false,
+  slow = false,
   ...rest
 }) {
   const reduced = useReducedMotion();
   const MotionTag = motion[as] || motion.div;
 
+  const duration = slow ? 1.15 : 0.75;
+  const staggerDelay = Math.min(index, 8) * (slow ? 0.075 : 0.05);
+
   return (
     <MotionTag
       key={itemKey}
-      layout={!reduced}
       initial={
         reduced
           ? { opacity: 0 }
           : {
-              opacity: 0,
-              filter: 'blur(12px)',
-              y: 14,
-              scale: 0.98,
+              opacity: softStart ? 0.2 : 0,
+              filter: slow ? 'blur(7px)' : 'blur(5px)',
+              y: slow ? 14 : 9,
             }
       }
       animate={
@@ -118,26 +107,15 @@ export function BlurFilterItem({
               opacity: 1,
               filter: 'blur(0px)',
               y: 0,
-              scale: 1,
-            }
-      }
-      exit={
-        reduced
-          ? { opacity: 0 }
-          : {
-              opacity: 0,
-              filter: 'blur(10px)',
-              scale: 0.97,
             }
       }
       transition={
         reduced
           ? { duration: 0.15 }
           : {
-              duration: 0.75,
-              ease: SMOOTH_EASE,
-              filter: { duration: 0.85, ease: SMOOTH_EASE },
-              layout: { duration: 0.45, ease: SMOOTH_EASE },
+              delay: staggerDelay,
+              duration,
+              ease: [0.22, 1, 0.36, 1],
             }
       }
       className={className}

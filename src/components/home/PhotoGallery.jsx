@@ -58,7 +58,7 @@ export default function PhotoGallery({ tabs, photos }) {
 
       <BlurFilterGrid
         className="photos card-tone-ivory"
-        batchKey={animBatch}
+        // batchKey={animBatch}
         staggerStep={0.07}
       >
         {shown.map((p, idx) => {
@@ -67,12 +67,18 @@ export default function PhotoGallery({ tabs, photos }) {
             <BlurFilterItem
               key={key}
               itemKey={key}
-              as="img"
-              src={p.image}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
+              index={idx}
+              className="photo-item"
+              softStart
+              slow
+            >
+              <img
+                src={p.image}
+                alt={p.title ? t(p.title) : ''}
+                loading="eager"
+                decoding="async"
+              />
+            </BlurFilterItem>
           );
         })}
       </BlurFilterGrid>

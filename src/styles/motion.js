@@ -1,11 +1,11 @@
 export const MOTION = {
   filter: {
-    delayMs: 550,        
-    staggerStepMs: 110,  
-    staggerMaxItems: 10,
+    delayMs: 140,
+    staggerStepMs: 55,
+    staggerMaxItems: 8,
   },
   collapse: {
-    durationMs: 560,
+    durationMs: 520,
     openDelayFrames: 2,
   },
   carousel: {
