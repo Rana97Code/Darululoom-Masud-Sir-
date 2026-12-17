@@ -44,9 +44,9 @@ export default function Footer() {
   };
 
   const info = [
-    [MapPin, t('findUs'), t(site.address)],
     [Phone, t('callUs'), site.phone],
     [Mail, t('mailUs'), site.email],
+    [MapPin, t('findUs'), t(site.address)],
   ];
 
   return (
