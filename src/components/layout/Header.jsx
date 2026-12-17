@@ -125,6 +125,18 @@ export default function Header() {
   return (
     <>
       <header className="site-header" dir="ltr">
+          <div
+            key={progressKey}
+            className={`nav-progress${progressActive ? ' is-running' : ' is-done'}`}
+            style={{ '--net-duration': `${durationMs}ms` }}
+            dir="ltr"
+            aria-hidden="true"
+          >
+            <span className="nav-progress__track">
+              <span className="nav-progress__water-ball" />
+            </span>
+          </div>
+
         <div className="wrap top" ref={topRef}>
           <Link to="/" className="brand" onClick={() => dispatch(closeMenu())}>
             <img src={site.logo} decoding="async" alt="Darul Uloom Islamia Logo" />
@@ -170,17 +182,6 @@ export default function Header() {
           ref={navRef}
           className={`menu${menuOpen ? ' open' : ''}${isSticky ? ' is-sticky' : ''}`}
         >
-          <div
-            key={progressKey}
-            className={`nav-progress${progressActive ? ' is-running' : ' is-done'}`}
-            style={{ '--net-duration': `${durationMs}ms` }}
-            dir="ltr"
-            aria-hidden="true"
-          >
-            <span className="nav-progress__track">
-              <span className="nav-progress__water-ball" />
-            </span>
-          </div>
 
           <div className="wrap">
             <div className="mobile-langs" role="group" aria-label="Mobile language selector">

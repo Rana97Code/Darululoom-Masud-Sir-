@@ -24,7 +24,7 @@ export default function Contact() {
 
       <ScrollReveal>
         <Section>
-          <div className="grid">
+          <div className="grid contact-ways-grid">
             {ways.map(([Icon, title, text, href, tone]) => (
               <a key={title} className={`card center card-tone-${tone}`} href={href}>
                 <span className="icon"><Icon /></span>

@@ -16,6 +16,14 @@
 
   --surface-sky: #eff6fc;
   --border-sky: #cbe0f3;
+
+  /* Centralized Motion Tokens */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 0.24s;
+  --dur-base: 0.36s;
+  --dur-slow: 0.56s;
+  --dur-collapse: 0.52s;
 }
 
 *, *::before, *::after {
@@ -173,16 +181,37 @@ h2 {
   outline: none;
 }
 
-/* .filters {
+.filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 24px;
   align-items: center;
-} */
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 10px;
+}
 
 .filters .search {
   margin-inline-start: auto;
+}
+
+.search-clear {
+  margin-inline-end: 4px;
+  padding: 4px;
+  border-radius: 6px;
+}
+
+.empty-msg {
+  text-align: center;
+  padding: 24px 12px;
+  color: #4a5d54;
+  font-weight: 500;
 }
 
 .chip {
@@ -337,12 +366,88 @@ th {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 
+@media (max-width: 640px) {
+  .section {
+    padding: 36px 0;
+  }
+  .filters .search {
+    width: 100%;
+    margin-inline-start: 0;
+  }
+}
+
+/* ==========================================================================
+   Filter Selection Delay & Animated Card Reveal
+   ========================================================================== */
+/* @keyframes filterCardReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+} */
 
 
+/* ==========================================================================
+   Filter Selection Delay & Slow Blur-to-Unblur Card Reveal
+   ========================================================================== */
+@keyframes filterCardReveal {
+  0% {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(16px) scale(0.985);
+  }
+  55% {
+    opacity: 0.72;
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
 
+.filter-results {
+  transition:
+    opacity 0.45s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)),
+    filter 0.45s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 0.45s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1));
+}
 
+.filter-results.is-filtering {
+  opacity: 0.15;
+  filter: blur(6px);
+  transform: translateY(8px);
+  pointer-events: none;
+}
 
+.filter-results.is-ready {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+}
 
+.filter-card-enter {
+  animation: filterCardReveal 1.1s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation-delay: var(--card-delay, 0ms);
+  will-change: filter, opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-results,
+  .filter-card-enter {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    will-change: auto;
+  }
+}
 
 /* ==========================================================================
    Central ActionButton Component & Distinct Hover / Click Fade Animations
@@ -389,7 +494,7 @@ th {
   border-radius: 6px;
   transition:
     opacity 0.28s ease-in-out,
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)),
     background-color 0.28s ease-in-out,
     color 0.28s ease-in-out,
     border-color 0.28s ease-in-out,
@@ -407,7 +512,7 @@ th {
     rgba(255, 255, 255, 0.42) 50%,
     rgba(255, 255, 255, 0) 100%
   );
-  transition: opacity 0.32s ease-in-out, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.32s ease-in-out, transform 0.45s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .ui-btn__addon,
@@ -418,7 +523,33 @@ th {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.26s ease-in-out, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.26s ease-in-out, transform 0.28s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+/* Variants */
+.ui-btn--solid {
+  padding: 11px 22px;
+  border-radius: 8px;
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+
+.ui-btn--gold {
+  padding: 11px 22px;
+  border-radius: 8px;
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--deep);
+}
+
+.ui-btn--outline {
+  padding: 9px 18px;
+  border-radius: 6px;
+  background: transparent;
+  border-width: 1px;
+  border-color: var(--green);
+  color: var(--green);
 }
 
 /* Filter chips match language buttons' radius (6px), spacing, and crisp feel */
@@ -434,6 +565,28 @@ th {
   color: var(--green);
 }
 
+.ui-btn--lang {
+  padding: 5px 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.35;
+  border-width: 1px;
+  border-radius: 6px;
+  background: #ffffff;
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.ui-btn--icon {
+  padding: 8px;
+  border-radius: 6px;
+  background: #ffffff;
+  border-width: 1px;
+  border-color: var(--border-emerald);
+  color: var(--green);
+}
+
+/* Active / Pressed State with smooth fade */
 .ui-btn.is-active,
 .ui-btn[aria-pressed="true"] {
   background: var(--green);
@@ -442,6 +595,54 @@ th {
   box-shadow: 0 4px 12px rgba(15, 107, 72, 0.24);
 }
 
+.mobile-langs .ui-btn--lang {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+}
+
+.mobile-langs .ui-btn--lang.is-active,
+.mobile-langs .ui-btn--lang[aria-pressed="true"] {
+  background: #ffe28a;
+  border-color: #ffe28a;
+  color: #14234b;
+}
+
+
+
+
+tbody.filter-results.is-filtering {
+  opacity: 0.15;
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+tbody.filter-results.is-ready {
+  opacity: 1;
+  filter: blur(0);
+}
+
+tr.filter-card-enter {
+  animation: filterRowReveal 1.1s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation-delay: var(--card-delay, 0ms);
+}
+
+@keyframes filterRowReveal {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+  }
+  55% {
+    opacity: 0.72;
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+/* Unmistakable Hover Fade-In & Click Fade-Out / Fade-Dip */
 .ui-effect--fade-click:hover {
   background-color: var(--green);
   border-color: var(--green);
@@ -450,9 +651,20 @@ th {
   box-shadow: 0 8px 18px rgba(9, 59, 42, 0.2);
 }
 
+.ui-effect--fade-click.ui-btn--gold:hover {
+  background-color: #e6b643;
+  border-color: var(--deep);
+  color: var(--deep);
+}
+
 .ui-effect--fade-click:hover .ui-btn__fx {
   opacity: 1;
   animation: uiFadeInSweep 0.36s ease forwards;
+}
+
+.ui-effect--fade-click:hover .ui-btn__label,
+.ui-effect--fade-click:hover .ui-btn__icon {
+  opacity: 1;
 }
 
 .ui-effect--fade-click:active {
@@ -467,35 +679,110 @@ th {
   transition: opacity 0.12s ease-out;
 }
 
-.filters,
-.filter-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
+/* Optional Sheen Fade Effect */
+.ui-effect--sheen .ui-btn__fx {
+  opacity: 0;
+  transform: translateX(-115%);
 }
 
+.ui-effect--sheen:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(217, 167, 52, 0.32);
+}
 
+.ui-effect--sheen:hover .ui-btn__fx {
+  opacity: 1;
+  transform: translateX(115%);
+  transition: opacity 0.25s ease-in, transform 0.55s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1));
+}
 
+.ui-effect--sheen:active {
+  opacity: 0.45;
+  transform: scale(0.95);
+  transition: opacity 0.12s ease-out, transform 0.12s ease-out;
+}
 
+/* Optional Pulse Fade Effect */
+.ui-effect--pulse:hover {
+  background-color: var(--deep);
+  color: #ffffff;
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 8px 20px rgba(15, 107, 72, 0.3);
+}
 
+.ui-effect--pulse:hover .ui-btn__fx {
+  opacity: 0.75;
+}
 
+.ui-effect--pulse:active {
+  opacity: 0.4;
+  transform: scale(0.92);
+  transition: opacity 0.12s ease-out, transform 0.12s ease-out;
+}
 
+.ui-btn.is-disabled,
+.ui-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
 
-
-
-
-
-
-@media (max-width: 640px) {
-  .section {
-    padding: 36px 0;
-  }
-  .filters .search {
-    width: 100%;
-    margin-inline-start: 0;
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn,
+  .ui-btn__fx,
+  .ui-btn__addon,
+  .ui-btn__icon,
+  .ui-btn__label {
+    transition: none;
+    animation: none;
   }
 }
 
+/* ==========================================================================
+   Centralized Smooth Expand & Collapse (.smooth-disclosure)
+   ========================================================================== */
+.smooth-disclosure .chev {
+  transition: transform 0.45s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1));
+}
 
+.smooth-disclosure.is-expanded .chev {
+  transform: rotate(180deg);
+}
 
+.smooth-disclosure__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-collapse, 0.52s) var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 0.38s ease;
+}
+
+.smooth-disclosure.is-expanded .smooth-disclosure__panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--dur-slow, 0.56s) var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 0.42s ease 0.06s;
+}
+
+.smooth-disclosure__inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.smooth-disclosure__body {
+  padding-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smooth-disclosure .chev,
+  .smooth-disclosure__panel {
+    transition: none !important;
+  }
+
+  .smooth-disclosure.is-expanded .smooth-disclosure__panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}

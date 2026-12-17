@@ -28,7 +28,7 @@ export default function InquiryForm({ subject, fields }) {
           </label>
         );
       })}
-      <button className="btn gold"><Send size={16} /> {t('sendOnWhatsapp')}</button>
+      <button className="btn gold"><Send size={16} /> {t('sendMessageTitle')}</button>
     </form>
   );
 }
