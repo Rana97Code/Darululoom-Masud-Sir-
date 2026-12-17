@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { Menu, X, Phone, Mail, ArrowUp } from 'lucide-react';
 import { setLang, toggleMenu, closeMenu } from '../../features/ui/uiSlice';
 import { nav, site } from '../../data/content';
+import ActionButton from '../common/ActionButton';
 import useT from '../../hooks/useT';
 
 const langs = [
@@ -12,16 +13,57 @@ const langs = [
   ['ar', 'العربية'],
 ];
 
+/**
+ * Estimates a real-time duration (in ms) for the left-to-right sea-water ball
+ * based on browser network speed (Network Information API).
+ */
+function getNetworkProgressDuration() {
+  let baseMs = 950;
+
+  const conn =
+    typeof navigator !== 'undefined' &&
+    (navigator.connection || navigator.mozConnection || navigator.webkitConnection);
+
+  if (conn) {
+    if (conn.saveData) {
+      baseMs += 1100;
+    }
+
+    const effectiveType = conn.effectiveType;
+    if (effectiveType === 'slow-2g') {
+      baseMs = 4200;
+    } else if (effectiveType === '2g') {
+      baseMs = 2800;
+    } else if (effectiveType === '3g') {
+      baseMs = 1550;
+    } else if (effectiveType === '4g') {
+      baseMs = 700;
+    }
+
+    if (typeof conn.downlink === 'number' && conn.downlink > 0) {
+      const scaled = Math.round(520 + (18 / Math.max(conn.downlink, 0.15)) * 120);
+      baseMs = Math.max(500, Math.min(4500, Math.round((baseMs + scaled) / 2)));
+    }
+  }
+
+  return baseMs;
+}
+
 export default function Header() {
   const { lang, menuOpen } = useSelector((s) => s.ui);
   const dispatch = useDispatch();
   const t = useT();
+  const { pathname, search } = useLocation();
 
   const topRef = useRef(null);
   const navRef = useRef(null);
+  const hideTimerRef = useRef(null);
   const [isSticky, setIsSticky] = useState(false);
   const [navHeight, setNavHeight] = useState(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [progressKey, setProgressKey] = useState(0);
+  const [progressActive, setProgressActive] = useState(true);
+  const [durationMs, setDurationMs] = useState(() => getNetworkProgressDuration());
 
   useEffect(() => {
     const onScroll = () => {
@@ -42,20 +84,42 @@ export default function Header() {
     };
   }, [isSticky]);
 
+  useEffect(() => {
+    if (hideTimerRef.current) {
+      clearTimeout(hideTimerRef.current);
+    }
+
+    const nextDuration = getNetworkProgressDuration();
+    setDurationMs(nextDuration);
+    setProgressKey((k) => k + 1);
+    setProgressActive(true);
+
+    hideTimerRef.current = setTimeout(() => {
+      setProgressActive(false);
+    }, nextDuration + 240);
+
+    return () => {
+      if (hideTimerRef.current) {
+        clearTimeout(hideTimerRef.current);
+      }
+    };
+  }, [pathname, search]);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const renderLangButtons = () =>
+  const renderLangButtons = (variant = 'lang', effect = 'fade-click') =>
     langs.map(([code, label]) => (
-      <button
+      <ActionButton
         key={code}
-        type="button"
-        aria-pressed={lang === code}
+        variant={variant}
+        effect={effect}
+        active={lang === code}
         onClick={() => dispatch(setLang(code))}
       >
         {label}
-      </button>
+      </ActionButton>
     ));
 
   return (
@@ -83,19 +147,19 @@ export default function Header() {
               </a>
 
               <div className="langs" role="group" aria-label="Language selector">
-                {renderLangButtons()}
+                {renderLangButtons('lang', 'fade-click')}
               </div>
             </div>
 
-            <button
-              type="button"
+            <ActionButton
+              variant="icon"
+              effect="fade-click"
               className="burger"
+              icon={menuOpen ? <X size={24} /> : <Menu size={24} />}
               onClick={() => dispatch(toggleMenu())}
               aria-label="Toggle Menu"
               aria-expanded={menuOpen}
-            >
-              {menuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
+            />
           </div>
         </div>
 
@@ -106,9 +170,21 @@ export default function Header() {
           ref={navRef}
           className={`menu${menuOpen ? ' open' : ''}${isSticky ? ' is-sticky' : ''}`}
         >
+          <div
+            key={progressKey}
+            className={`nav-progress${progressActive ? ' is-running' : ' is-done'}`}
+            style={{ '--net-duration': `${durationMs}ms` }}
+            dir="ltr"
+            aria-hidden="true"
+          >
+            <span className="nav-progress__track">
+              <span className="nav-progress__water-ball" />
+            </span>
+          </div>
+
           <div className="wrap">
             <div className="mobile-langs" role="group" aria-label="Mobile language selector">
-              {renderLangButtons()}
+              {renderLangButtons('lang', 'fade-click')}
             </div>
 
             {nav.map(([to, label]) => (
@@ -125,15 +201,15 @@ export default function Header() {
         </nav>
       </header>
 
-      <button
-        type="button"
+      <ActionButton
+        variant="icon"
+        effect="pulse"
         className={`scroll-top-btn${showScrollTop ? ' visible' : ''}`}
+        icon={<ArrowUp size={20} />}
         onClick={scrollToTop}
         aria-label="Scroll to top"
         title="Scroll to top"
-      >
-        <ArrowUp size={20} />
-      </button>
+      />
     </>
   );
 }

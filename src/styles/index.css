@@ -173,13 +173,13 @@ h2 {
   outline: none;
 }
 
-.filters {
+/* .filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 24px;
   align-items: center;
-}
+} */
 
 .filters .search {
   margin-inline-start: auto;
@@ -336,6 +336,156 @@ th {
   place-items: center;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   Central ActionButton Component & Distinct Hover / Click Fade Animations
+   ========================================================================== */
+@keyframes uiFadeInSweep {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes uiClickFadeDip {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  45% {
+    opacity: 0.35;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 0.92;
+    transform: scale(0.97);
+  }
+}
+
+.ui-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  transition:
+    opacity 0.28s ease-in-out,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.28s ease-in-out,
+    color 0.28s ease-in-out,
+    border-color 0.28s ease-in-out,
+    box-shadow 0.28s ease-in-out;
+}
+
+.ui-btn__fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transition: opacity 0.32s ease-in-out, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ui-btn__addon,
+.ui-btn__icon,
+.ui-btn__label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.26s ease-in-out, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Filter chips match language buttons' radius (6px), spacing, and crisp feel */
+.ui-btn--chip {
+  padding: 5px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.35;
+  border-width: 1px;
+  border-radius: 6px;
+  background: #ffffff;
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.ui-btn.is-active,
+.ui-btn[aria-pressed="true"] {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 107, 72, 0.24);
+}
+
+.ui-effect--fade-click:hover {
+  background-color: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(9, 59, 42, 0.2);
+}
+
+.ui-effect--fade-click:hover .ui-btn__fx {
+  opacity: 1;
+  animation: uiFadeInSweep 0.36s ease forwards;
+}
+
+.ui-effect--fade-click:active {
+  animation: uiClickFadeDip 0.24s ease-in-out forwards;
+  box-shadow: 0 2px 6px rgba(9, 59, 42, 0.14);
+}
+
+.ui-effect--fade-click:active .ui-btn__label,
+.ui-effect--fade-click:active .ui-btn__icon,
+.ui-effect--fade-click:active .ui-btn__addon {
+  opacity: 0.45;
+  transition: opacity 0.12s ease-out;
+}
+
+.filters,
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+
+
+
+
+
+
+
+
+
+
+
 
 @media (max-width: 640px) {
   .section {
