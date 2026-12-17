@@ -3,8 +3,8 @@ import { Link } from 'react-router';
 
 export default function ActionButton({
   children,
-  variant = 'solid', // 'solid' | 'gold' | 'outline' | 'chip' | 'lang' | 'icon'
-  effect = 'fade-click', // 'fade-click' | 'sheen' | 'pulse' | 'none'
+  variant = 'solid', 
+  effect = 'fade-click', 
   active = false,
   icon = null,
   prefix = null,

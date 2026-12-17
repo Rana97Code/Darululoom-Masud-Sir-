@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router';
 import { useSelector } from 'react-redux';
+import { MotionConfig } from 'motion/react';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import WhatsAppButton from './components/common/WhatsAppButton';
@@ -33,6 +34,10 @@ export default function App() {
 
   return (
     <>
+    <MotionConfig
+      reducedMotion="user"
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+    >
       <Header />
       <main>
         <ErrorBoundary key={pathname}>
@@ -55,6 +60,7 @@ export default function App() {
       </main>
       <Footer />
       <WhatsAppButton />
+      </MotionConfig>
     </>
   );
 }

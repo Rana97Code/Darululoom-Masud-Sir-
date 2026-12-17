@@ -2040,3 +2040,34 @@ footer .sub .ui-btn:focus-visible {
     font-size: 0.74rem;
   }
 }
+
+
+/* motion css */
+
+
+.disclosure-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+
+.disclosure-summary {
+  flex: 1;
+  min-width: 0;
+}
+
+.disclosure-chev {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.disclosure-body {
+  padding-top: 8px;
+}

@@ -6,8 +6,8 @@ import BlogCard from '../components/common/BlogCard';
 import FilterBar from '../components/common/FilterBar';
 import ScrollReveal from '../components/common/ScrollReveal';
 import ActionButton from '../components/common/ActionButton';
+import { BlurFilterGrid, BlurFilterItem } from '../components/common/MotionPrimitives';
 import useFilter from '../hooks/useFilter';
-import { getStaggerDelayMs } from '../styles/motion';
 import { useGetPostsQuery } from '../services/api';
 import useT from '../hooks/useT';
 
@@ -29,21 +29,20 @@ function BlogContent({ posts }) {
     <>
       <FilterBar {...filter} />
 
-      <div
-        className={`bgrid filter-results ${
-          filter.isFiltering ? 'is-filtering' : 'is-ready'
-        }`}
+      <BlurFilterGrid
+        className="bgrid"
+        batchKey={filter.animBatch}
+        staggerStep={0.08}
       >
-        {visiblePosts.map((p, idx) => (
-          <div
-            key={`${filter.animBatch}-${p.id ?? idx}`}
-            className="filter-card-enter"
-            style={{ '--card-delay': `${getStaggerDelayMs(idx % PAGE_SIZE)}ms` }}
-          >
-            <BlogCard post={p} />
-          </div>
-        ))}
-      </div>
+        {visiblePosts.map((p, idx) => {
+          const key = `${filter.animBatch}-${p.id ?? idx}`;
+          return (
+            <BlurFilterItem key={key} itemKey={key}>
+              <BlogCard post={p} />
+            </BlurFilterItem>
+          );
+        })}
+      </BlurFilterGrid>
 
       {filter.found.length === 0 && !filter.isFiltering && (
         <p className="empty-msg">

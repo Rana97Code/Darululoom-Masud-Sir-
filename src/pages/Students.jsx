@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import PageHeader from '../components/common/PageHeader';
 import Section from '../components/common/Section';
 import FilterBar from '../components/common/FilterBar';
 import ActionButton from '../components/common/ActionButton';
 import useFilter from '../hooks/useFilter';
-import { getStaggerDelayMs } from '../styles/motion';
 import { students } from '../data/content';
+import { SMOOTH_EASE } from '../components/common/MotionPrimitives';
 import useT from '../hooks/useT';
 
 const PAGE_SIZE = 15;
@@ -13,9 +14,9 @@ const PAGE_SIZE = 15;
 export default function Students() {
   const filter = useFilter(students);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const reduced = useReducedMotion();
   const t = useT();
 
-  // Reset pagination to 15 whenever filter results change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
   }, [filter.animBatch]);
@@ -38,23 +39,20 @@ export default function Students() {
                 <th>{t('division')}</th>
               </tr>
             </thead>
-            <tbody
-              className={`filter-results ${
-                filter.isFiltering ? 'is-filtering' : 'is-ready'
-              }`}
+            <motion.tbody
+              key={filter.animBatch}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, filter: 'blur(8px)' }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, filter: 'blur(0px)' }}
+              transition={{ duration: reduced ? 0.15 : 0.65, ease: SMOOTH_EASE }}
             >
               {visibleStudents.map((s, idx) => (
-                <tr
-                  key={`${filter.animBatch}-${s.roll ?? idx}`}
-                  className="filter-card-enter"
-                  style={{ '--card-delay': `${getStaggerDelayMs(idx % PAGE_SIZE)}ms` }}
-                >
+                <tr key={`${filter.animBatch}-${s.roll ?? idx}`}>
                   <td><bdi>{s.roll}</bdi></td>
                   <td>{t(s.title)}</td>
                   <td>{t(s.category)}</td>
                 </tr>
               ))}
-            </tbody>
+            </motion.tbody>
           </table>
         </div>
 

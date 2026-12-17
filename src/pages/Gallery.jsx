@@ -5,8 +5,8 @@ import Section from '../components/common/Section';
 import FilterBar from '../components/common/FilterBar';
 import ScrollReveal from '../components/common/ScrollReveal';
 import ActionButton from '../components/common/ActionButton';
+import { BlurFilterGrid, BlurFilterItem } from '../components/common/MotionPrimitives';
 import useFilter from '../hooks/useFilter';
-import { getStaggerDelayMs } from '../styles/motion';
 import { photos } from '../data/content';
 import useT from '../hooks/useT';
 
@@ -67,29 +67,39 @@ export default function Gallery() {
         <Section>
           <FilterBar {...filter} />
 
-          <div
-            className={`grid gallery-grid filter-results ${
-              filter.isFiltering ? 'is-filtering' : 'is-ready'
-            }`}
+          <BlurFilterGrid
+            className="grid gallery-grid"
+            batchKey={filter.animBatch}
+            staggerStep={0.08}
           >
-            {visiblePhotos.map((p, idx) => (
-              <button
-                key={`${filter.animBatch}-${p.id ?? idx}`}
-                type="button"
-                className="tile card-tone-emerald filter-card-enter"
-                style={{ '--card-delay': `${getStaggerDelayMs(idx % PAGE_SIZE)}ms` }}
-                onClick={() => setOpen(p)}
-              >
-                <div className="tile-media">
-                  <Photo p={p} />
-                  <span className="tile-zoom" aria-hidden="true">
-                    <ZoomIn size={18} />
-                  </span>
-                </div>
-                <span className="tile-title">{t(p.title)}</span>
-              </button>
-            ))}
-          </div>
+            {visiblePhotos.map((p, idx) => {
+              const key = `${filter.animBatch}-${p.id ?? idx}`;
+              return (
+                <BlurFilterItem
+                  key={key}
+                  itemKey={key}
+                  as="button"
+                  type="button"
+                  className="tile card-tone-emerald"
+                  onClick={() => setOpen(p)}
+                >
+                  <div className="tile-media">
+                    <Photo p={p} />
+                    <span className="tile-zoom" aria-hidden="true">
+                      <ZoomIn size={18} />
+                    </span>
+                  </div>
+                  <span className="tile-title">{t(p.title)}</span>
+                </BlurFilterItem>
+              );
+            })}
+          </BlurFilterGrid>
+
+          {!filter.isFiltering && !filter.found.length && (
+            <p className="empty-msg">
+              {t('noMatch') !== 'noMatch' ? t('noMatch') : 'No photos found.'}
+            </p>
+          )}
 
           {hasMore && (
             <div className="center" style={{ marginTop: 28 }}>

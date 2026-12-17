@@ -4,8 +4,8 @@ import PageHeader from '../components/common/PageHeader';
 import Section from '../components/common/Section';
 import FilterBar from '../components/common/FilterBar';
 import ActionButton from '../components/common/ActionButton';
+import { BlurFilterGrid, BlurFilterItem } from '../components/common/MotionPrimitives';
 import useFilter from '../hooks/useFilter';
-import { getStaggerDelayMs } from '../styles/motion';
 import { staff } from '../data/content';
 import useT from '../hooks/useT';
 
@@ -31,26 +31,37 @@ export default function Staff() {
       <Section>
         <FilterBar {...filter} />
 
-        <ul
-          className={`grid filter-results ${
-            filter.isFiltering ? 'is-filtering' : 'is-ready'
-          }`}
+        <BlurFilterGrid
+          as="ul"
+          className="grid"
+          batchKey={filter.animBatch}
+          staggerStep={0.08}
         >
-          {visibleStaff.map((p, idx) => (
-            <li
-              key={`${filter.animBatch}-${p.id ?? idx}`}
-              className={`card center card-tone-${tones[idx % 3]} filter-card-enter`}
-              style={{ '--card-delay': `${getStaggerDelayMs(idx % PAGE_SIZE)}ms` }}
-            >
-              <span className="icon">
-                <UserRound size={34} />
-              </span>
-              <h3>{t(p.title)}</h3>
-              <b>{t(p.category)}</b>
-              <p>{t(p.text)}</p>
-            </li>
-          ))}
-        </ul>
+          {visibleStaff.map((p, idx) => {
+            const key = `${filter.animBatch}-${p.id ?? idx}`;
+            return (
+              <BlurFilterItem
+                key={key}
+                itemKey={key}
+                as="li"
+                className={`card center card-tone-${tones[idx % 3]}`}
+              >
+                <span className="icon">
+                  <UserRound size={34} />
+                </span>
+                <h3>{t(p.title)}</h3>
+                <b>{t(p.category)}</b>
+                <p>{t(p.text)}</p>
+              </BlurFilterItem>
+            );
+          })}
+        </BlurFilterGrid>
+
+        {!filter.isFiltering && !filter.found.length && (
+          <p className="empty-msg">
+            {t('noMatch') !== 'noMatch' ? t('noMatch') : 'No staff found.'}
+          </p>
+        )}
 
         {hasMore && (
           <div className="center" style={{ marginTop: 28 }}>

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ActionButton from '../common/ActionButton';
+import { BlurFilterGrid, BlurFilterItem } from '../common/MotionPrimitives';
 import useT from '../../hooks/useT';
-import { getStaggerDelayMs, MOTION } from '../../styles/motion';
+import { MOTION } from '../../styles/motion';
 
 export default function PhotoGallery({ tabs, photos }) {
   const [tab, setTab] = useState(null);
-  const [isFiltering, setIsFiltering] = useState(false);
   const [animBatch, setAnimBatch] = useState(0);
   const timerRef = useRef(null);
   const t = useT();
@@ -27,13 +27,11 @@ export default function PhotoGallery({ tabs, photos }) {
     const nextTab = id === tab ? null : id;
     if (timerRef.current) clearTimeout(timerRef.current);
 
-    setIsFiltering(true);
     setTab(nextTab);
 
     timerRef.current = setTimeout(() => {
       setShown(nextTab ? photos.filter((p) => p.tab === nextTab) : photos);
       setAnimBatch((prev) => prev + 1);
-      setIsFiltering(false);
       timerRef.current = null;
     }, MOTION.filter.delayMs);
   };
@@ -58,23 +56,26 @@ export default function PhotoGallery({ tabs, photos }) {
         })}
       </div>
 
-      <div
-        className={`photos card-tone-ivory filter-results ${
-          isFiltering ? 'is-filtering' : 'is-ready'
-        }`}
+      <BlurFilterGrid
+        className="photos card-tone-ivory"
+        batchKey={animBatch}
+        staggerStep={0.07}
       >
-        {shown.map((p, idx) => (
-          <img
-            key={`${animBatch}-${p.id ?? idx}`}
-            src={p.image}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="filter-card-enter"
-            style={{ '--card-delay': `${getStaggerDelayMs(idx)}ms` }}
-          />
-        ))}
-      </div>
+        {shown.map((p, idx) => {
+          const key = `${animBatch}-${p.id ?? idx}`;
+          return (
+            <BlurFilterItem
+              key={key}
+              itemKey={key}
+              as="img"
+              src={p.image}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          );
+        })}
+      </BlurFilterGrid>
     </>
   );
 }

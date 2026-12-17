@@ -1,45 +1,28 @@
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
 import useT from '../../hooks/useT';
-import useSmoothDisclosure from '../../hooks/useSmoothDisclosure';
-
-function AccordionItem({ item, isOpen, onToggle, t }) {
-  const { containerRef } = useSmoothDisclosure(isOpen, undefined, isOpen);
-
-  return (
-    <details
-      ref={containerRef}
-      className={`acc card-tone-ivory smooth-disclosure${isOpen ? ' is-expanded' : ''}`}
-    >
-      <summary onClick={onToggle}>
-        {t(item.title)}
-        <ChevronDown size={18} className="chev" />
-      </summary>
-      <div className="smooth-disclosure__panel">
-        <div className="smooth-disclosure__inner">
-          <div className="smooth-disclosure__body">{item.body}</div>
-        </div>
-      </div>
-    </details>
-  );
-}
+import { MotionDisclosure } from './MotionPrimitives';
 
 export default function Accordion({ items, openFirst }) {
   const t = useT();
-  const [openIndex, setOpenIndex] = useState(() => (openFirst && items.length > 0 ? 0 : null));
+  const [openIndex, setOpenIndex] = useState(openFirst && items.length > 0 ? 0 : null);
 
-  const handleToggle = (index) => (event) => {
-    event.preventDefault();
+  const handleToggle = (index) => {
     setOpenIndex((prev) => (prev === index ? null : index));
   };
 
-  return items.map((it, i) => (
-    <AccordionItem
-      key={i}
-      item={it}
-      isOpen={openIndex === i}
-      onToggle={handleToggle(i)}
-      t={t}
-    />
-  ));
+  return (
+    <div className="accordion-list">
+      {items.map((it, i) => (
+        <MotionDisclosure
+          key={i}
+          isOpen={openIndex === i}
+          onToggle={() => handleToggle(i)}
+          className="acc card-tone-ivory"
+          summaryContent={t(it.title)}
+        >
+          <div className="acc-panel">{it.body}</div>
+        </MotionDisclosure>
+      ))}
+    </div>
+  );
 }
