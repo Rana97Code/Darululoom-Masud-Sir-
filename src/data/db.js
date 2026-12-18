@@ -76,9 +76,10 @@ const noticeList = [
   },
 ];
 
-const posts = [
+const blogs = [
   {
     id: 'post-1',
+    category: ['আদব ও আখলাক', 'Adab & Ethics', 'الآداب والأخلاق'],
     title: ['ইলম অন্বেষণের আদব ও শিষ্টাচার', 'The Adab of Seeking Knowledge', 'آداب طالب العلم وأخلاقه'],
     image: img('quran'),
     author: ['মাওলানা হাসান জামিল', 'MD. Hasan Jamil', 'الشيخ حسن جميل'],
@@ -91,6 +92,7 @@ const posts = [
   },
   {
     id: 'post-2',
+    category: ['হিফজ ও কুরআন', 'Hifz & Quran', 'الحفظ والقرآن'],
     title: ['শিশুদের কুরআন হিফজে অভিভাবকদের ভূমিকা', 'Helping a Child Memorise the Quran', 'دور الوالدين في تحفيظ الأطفال القرآن الكريم'],
     image: img('class'),
     author: ['মাওলানা হাসান জামিল', 'MD. Hasan Jamil', 'الشيخ حسن جميل'],
@@ -102,6 +104,7 @@ const posts = [
   },
   {
     id: 'post-3',
+    category: ['আরবি ভাষা', 'Arabic Language', 'اللغة العربية'],
     title: ['প্রতিটি শিক্ষার্থীর জন্য আরবি ভাষার গুরুত্ব', 'Why Arabic Matters for Every Student', 'أهمية اللغة العربية لكل طالب علم'],
     image: img('library'),
     author: ['মাওলানা হাসান জামিল', 'MD. Hasan Jamil', 'الشيخ حسن جميل'],
@@ -113,6 +116,31 @@ const posts = [
   },
   {
     id: 'post-4',
+    category: ['আবাসিক জীবন', 'Hostel Life', 'الحياة الداخلية'],
+    title: ['আবাসিক জীবনে দৈনন্দিন সুঅভ্যাস গঠন', 'Building Daily Habits in a Hostel', 'بناء العادات اليومية الإيجابية في السكن الداخلي'],
+    image: img('hostel'),
+    author: ['মাওলানা হাসান জামিল', 'MD. Hasan Jamil', 'الشيخ حسن جميل'],
+    date: '19 / Jun / 26',
+    excerpt: ['শৃঙ্খলাবদ্ধ আবাসিক জীবন শিক্ষার্থীদের আত্মনির্ভরশীল ও সময়নিষ্ঠ হতে শেখায়।', 'A structured residential environment teaches students self-reliance and punctuality.', 'البيئة السكنية المنظمة تعلم الطلاب الاعتماد على النفس والانضباط في الوقت.'],
+    body: [
+      ['ফজরের নামাজ থেকে শুরু করে রাতের অধ্যয়ন পর্যন্ত প্রতিটি কাজ সুশৃঙ্খল রুটিন অনুযায়ী পরিচালিত হয়।', 'From Fajr prayer to evening study circles, every activity follows a balanced daily schedule.', 'من صلاة الفجر وحتى حلقات المذاكرة المسائية، تسير جميع الأنشطة وفق جدول يومي متوازن.'],
+    ],
+  },
+  {
+    id: 'post-5',
+    category: ['আরবি ভাষা', 'Arabic Language', 'اللغة العربية'],
+    title: ['প্রতিটি শিক্ষার্থীর জন্য আরবি ভাষার গুরুত্ব', 'Why Arabic Matters for Every Student', 'أهمية اللغة العربية لكل طالب علم'],
+    image: img('library'),
+    author: ['মাওলানা হাসান জামিল', 'MD. Hasan Jamil', 'الشيخ حسن جميل'],
+    date: '20 / Jun / 26',
+    excerpt: ['কুরআন ও হাদিস সরাসরি অনুধাবনের জন্য আরবি ভাষা শিক্ষার কোনো বিকল্প নেই।', 'Learning Arabic opens direct understanding of the Holy Quran and Prophetic traditions.', 'تعلم اللغة العربية يفتح آفاق الفهم المباشر للقرآن الكريم والسنة النبوية المطهرة.'],
+    body: [
+      ['আরবি ভাষা ইসলামি জ্ঞানভাণ্ডারের চাবিকাঠি। আমাদের পাঠ্যক্রমে আরবি কথোপকথন ও ব্যাকরণের ওপর বিশেষ গুরুত্ব দেওয়া হয়।', 'Arabic is the key to Islamic scholarship. Our curriculum places special emphasis on Arabic conversation and grammar.', 'اللغة العربية هي مفتاح العلوم الإسلامية، لذا يولي منهجنا اهتماماً خاصاً بالمحادثة والنحو العربي.'],
+    ],
+  },
+  {
+    id: 'post-6',
+    category: ['আবাসিক জীবন', 'Hostel Life', 'الحياة الداخلية'],
     title: ['আবাসিক জীবনে দৈনন্দিন সুঅভ্যাস গঠন', 'Building Daily Habits in a Hostel', 'بناء العادات اليومية الإيجابية في السكن الداخلي'],
     image: img('hostel'),
     author: ['মাওলানা হাসান জামিল', 'MD. Hasan Jamil', 'الشيخ حسن جميل'],
@@ -245,5 +273,5 @@ export default {
     ],
   },
   notices: noticeList,
-  posts,
+  blogs,
 };

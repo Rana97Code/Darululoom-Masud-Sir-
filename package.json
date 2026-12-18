@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.16.0",
+    "axios": "^1.22.0",
     "lucide-react": "^1.89.0",
     "motion": "^15.0.3",
     "react": "^19.3.1",

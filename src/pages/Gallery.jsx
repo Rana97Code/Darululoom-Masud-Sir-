@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Image, X, ZoomIn } from 'lucide-react';
+import Async from '../components/common/Async';
 import PageHeader from '../components/common/PageHeader';
 import Section from '../components/common/Section';
 import FilterBar from '../components/common/FilterBar';
@@ -7,7 +8,8 @@ import ScrollReveal from '../components/common/ScrollReveal';
 import ActionButton from '../components/common/ActionButton';
 import { BlurFilterGrid, BlurFilterItem } from '../components/common/MotionPrimitives';
 import useFilter from '../hooks/useFilter';
-import { photos } from '../data/content';
+import { directoryApi } from '../services/endpoints';
+import { useAsyncData } from '../hooks/useAsyncData';
 import useT from '../hooks/useT';
 
 const PAGE_SIZE = 15;
@@ -26,15 +28,17 @@ function Photo({ p, eager = false }) {
   );
 }
 
-export default function Gallery() {
-  const filter = useFilter(photos);
+function GalleryContent({ photos }) {
+  const safePhotos = Array.isArray(photos) ? photos : [];
+  const filter = useFilter(safePhotos);
   const [open, setOpen] = useState(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const t = useT();
 
-  // Reset pagination to 15 whenever filter results change
+  // Reset pagination to 15 and close any stale lightbox whenever filter/batch changes
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
+    setOpen(null);
   }, [filter.animBatch]);
 
   useEffect(() => {
@@ -54,70 +58,67 @@ export default function Gallery() {
     };
   }, [open]);
 
-  const visiblePhotos = filter.found.slice(0, visibleCount);
-  const hasMore = visibleCount < filter.found.length;
+  const filteredPhotos = Array.isArray(filter.found) ? filter.found : [];
+  const visiblePhotos = filteredPhotos.slice(0, visibleCount);
+  const hasMore = visibleCount < filteredPhotos.length;
 
   return (
     <>
-      <ScrollReveal immediate>
-        <PageHeader path="/gallery" intro="galleryIntro" />
-      </ScrollReveal>
+      <FilterBar {...filter} />
 
-      <ScrollReveal>
-        <Section>
-          <FilterBar {...filter} />
-
-          <BlurFilterGrid
-            className="grid gallery-grid"
-            // batchKey={filter.animBatch}
-            staggerStep={0.07}
+      <BlurFilterGrid
+        key={filter.animBatch}
+        className="grid gallery-grid"
+        batchKey={filter.animBatch}
+        staggerStep={0.07}
+      >
+      {visiblePhotos.map((p, idx) => {
+        const itemKey = p.id != null ? `${p.id}-${idx}` : `${p.src ?? 'photo'}-${idx}`;
+        return (
+          <BlurFilterItem
+            key={itemKey}
+            itemKey={itemKey}
+            as="button"
+            type="button"
+            index={idx}
+            className="tile card-tone-emerald"
+            softStart
+            slow
+            onClick={() => setOpen(p)}
           >
-            {visiblePhotos.map((p, idx) => {
-              const baseId = p.id ?? p.src ?? idx;
-              const renderKey = `${filter.animBatch}-${baseId}`;
-              return (
-                <BlurFilterItem
-                  key={renderKey}
-                  itemKey={renderKey}
-                  as="button"
-                  type="button"
-                  index={idx}
-                  className="tile card-tone-emerald"
-                  softStart
-                  slow
-                  onClick={() => setOpen(p)}
-                >
-                  <div className="tile-media">
-                    <Photo p={p} eager />
-                    <span className="tile-zoom" aria-hidden="true">
-                      <ZoomIn size={18} />
-                    </span>
-                  </div>
-                  <span className="tile-title">{t(p.title)}</span>
-                </BlurFilterItem>
-              );
-            })}
-          </BlurFilterGrid>
-
-          {!filter.isFiltering && !filter.found.length && (
-            <p className="empty-msg">
-              {t('noMatch') !== 'noMatch' ? t('noMatch') : 'No photos found.'}
-            </p>
-          )}
-
-          {hasMore && (
-            <div className="center" style={{ marginTop: 28 }}>
-              <ActionButton
-                variant="outline"
-                effect="fade-click"
-                onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-              >
-                {t('showMore') !== 'showMore' ? t('showMore') : 'Show More'}
-              </ActionButton>
+            <div className="tile-media">
+              <Photo p={p} />
+              <span className="tile-zoom" aria-hidden="true">
+                <ZoomIn size={18} />
+              </span>
             </div>
-          )}
-        </Section>
-      </ScrollReveal>
+            <span className="tile-title">{t(p.title)}</span>
+          </BlurFilterItem>
+        );
+      })}
+      </BlurFilterGrid>
+
+      {!filter.isFiltering && filteredPhotos.length === 0 && (
+        <p className="empty-msg">
+          {t('noMatch') !== 'noMatch' ? t('noMatch') : 'No photos found.'}
+        </p>
+      )}
+
+      {hasMore && (
+        <div className="center" style={{ marginTop: 28 }}>
+          <ActionButton
+            variant="outline"
+            effect="fade-click"
+            onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+          >
+            {t('loadMore') !== 'loadMore'
+              ? t('loadMore')
+              : t('showMore') !== 'showMore'
+                ? t('showMore')
+                : 'Load More'}
+          </ActionButton>
+        </div>
+      )}
 
       {open && (
         <div
@@ -147,6 +148,26 @@ export default function Gallery() {
           </div>
         </div>
       )}
+    </>
+  );
+}
+
+export default function Gallery() {
+  const photosQ = useAsyncData(directoryApi.getPhotos, []);
+
+  return (
+    <>
+      <ScrollReveal immediate>
+        <PageHeader path="/gallery" intro="galleryIntro" />
+      </ScrollReveal>
+
+      <ScrollReveal>
+        <Section>
+          <Async query={photosQ}>
+            {(photos) => <GalleryContent photos={photos} />}
+          </Async>
+        </Section>
+      </ScrollReveal>
     </>
   );
 }

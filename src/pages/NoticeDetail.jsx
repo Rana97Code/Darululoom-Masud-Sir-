@@ -3,18 +3,21 @@ import { ArrowLeft, CalendarDays, Tag } from 'lucide-react';
 import Async from '../components/common/Async';
 import PageHeader from '../components/common/PageHeader';
 import Section from '../components/common/Section';
-import { useGetNoticeQuery, useGetNoticesQuery } from '../services/api';
+import { contentApi } from '../services/endpoints';
+import { useAsyncData } from '../hooks/useAsyncData';
 import useT from '../hooks/useT';
 
 export default function NoticeDetail() {
   const { id } = useParams();
-  const all = useGetNoticesQuery();
+  const noticeQ = useAsyncData(() => contentApi.getNotice(id), [id]);
+  const allQ = useAsyncData(contentApi.getNotices, []);
   const t = useT();
+
   return (
     <>
       <PageHeader title="noticeDetails" />
       <Section>
-        <Async query={useGetNoticeQuery(id)}>
+        <Async query={noticeQ}>
           {(n) => (
             <div className="detail">
               <article className="card card-tone-sand">
@@ -28,7 +31,7 @@ export default function NoticeDetail() {
               </article>
               <aside className="card-tone-emerald">
                 <h3>{t('latestNotices')}</h3>
-                {all.data?.filter((x) => x.id !== n.id).slice(0, 5).map((x) => (
+                {allQ.data?.filter((x) => String(x.id) !== String(n.id)).slice(0, 5).map((x) => (
                   <Link key={x.id} to={`/notice-detail/${x.id}`}>
                     {t(x.title)}
                     <small><bdi>{x.date}</bdi></small>

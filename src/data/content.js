@@ -103,6 +103,18 @@ export const nav = [
 ];
 
 export const allNotices = [
+    {
+    category: ['পরীক্ষা', 'Exam', 'الامتحانات'],
+    date: '2027-02-10',
+    title: ['সাময়িক পরীক্ষার রুটিন প্রকাশ', 'Term Exam Routine Published', 'نشر جدول الامتحانات الفصلية'],
+    text: ['পরীক্ষার রুটিন অফিস বোর্ডে এবং ওয়েবসাইটে প্রকাশ করা হয়েছে।', 'The routine is posted at the office and here.', 'تم نشر جدول الامتحانات في لوحة الإعلانات وهنا.'],
+  },
+  {
+    category: ['অনুষ্ঠান', 'Event', 'الفعاليات'],
+    date: '2027-03-01',
+    title: ['বার্ষিক ওয়াজ ও দোয়া মাহফিল', 'Annual Islamic Conference & Mahfil', 'المحفل الإسلامي السنوي والدعاء'],
+    text: ['স্থান ও সময় শীঘ্রই ঘোষণা করা হবে।', 'Venue and time to be announced soon.', 'سيتم الإعلان عن المكان والزمان قريباً.'],
+  },
   {
     category: ['ভর্তি', 'Admission', 'القبول'],
     date: '2027-01-05',
@@ -110,6 +122,18 @@ export const allNotices = [
     text: ['ভর্তির তারিখ ও প্রয়োজনীয় তথ্যের জন্য অফিসে যোগাযোগ করুন।', 'Contact the office for dates and requirements.', 'يرجى التواصل مع الإدارة لمعرفة المواعيد والمتطلبات.'],
   },
   {
+    category: ['পরীক্ষা', 'Exam', 'الامتحانات'],
+    date: '2027-02-10',
+    title: ['সাময়িক পরীক্ষার রুটিন প্রকাশ', 'Term Exam Routine Published', 'نشر جدول الامتحانات الفصلية'],
+    text: ['পরীক্ষার রুটিন অফিস বোর্ডে এবং ওয়েবসাইটে প্রকাশ করা হয়েছে।', 'The routine is posted at the office and here.', 'تم نشر جدول الامتحانات في لوحة الإعلانات وهنا.'],
+  },
+  {
+    category: ['অনুষ্ঠান', 'Event', 'الفعاليات'],
+    date: '2027-03-01',
+    title: ['বার্ষিক ওয়াজ ও দোয়া মাহফিল', 'Annual Islamic Conference & Mahfil', 'المحفل الإسلامي السنوي والدعاء'],
+    text: ['স্থান ও সময় শীঘ্রই ঘোষণা করা হবে।', 'Venue and time to be announced soon.', 'سيتم الإعلان عن المكان والزمان قريباً.'],
+  },
+    {
     category: ['পরীক্ষা', 'Exam', 'الامتحانات'],
     date: '2027-02-10',
     title: ['সাময়িক পরীক্ষার রুটিন প্রকাশ', 'Term Exam Routine Published', 'نشر جدول الامتحانات الفصلية'],
@@ -139,12 +163,31 @@ export const staff = [
     title: ['আবাসিক হোস্টেল তত্ত্বাবধায়ক', 'Residential Hostel Supervisor', 'مشرف السكن الداخلي'],
     text: ['শিক্ষার্থীদের আবাসন ও শৃঙ্খলা তদারকি', 'Student accommodation and discipline supervision', 'الإشراف على سكن الطلاب والنظام العام'],
   },
+  {
+    category: ['প্রশাসন', 'Administration', 'الإدارة'],
+    title: ['মাওলানা অধ্যক্ষ সাহেব', 'Principal (Muhtamim)', 'مدير المدرسة (المهتمم)'],
+    text: ['দাওরায়ে হাদিস ও ইফতা, ১৫ বছরের অভিজ্ঞতা', 'Dawra-e-Hadith & Ifta, 15 years experience', 'خريج دورة الحديث والإفتاء، خبرة ١٥ عاماً'],
+  },
+  {
+    category: ['শিক্ষক', 'Teachers', 'المعلمون'],
+    title: ['হাফেজ কারী শিক্ষক', 'Hifz & Tajweed Teacher', 'معلم التحفيظ والتجويد'],
+    text: ['আন্তর্জাতিক মানের কারী ও অভিজ্ঞ হিফজ শিক্ষক', 'Certified Qari and experienced Hifz instructor', 'قارئ معتمد ومعلم تحفيظ ذو خبرة واسعة'],
+  },
+  {
+    category: ['সহায়ক', 'Support', 'الدعم'],
+    title: ['আবাসিক হোস্টেল তত্ত্বাবধায়ক', 'Residential Hostel Supervisor', 'مشرف السكن الداخلي'],
+    text: ['শিক্ষার্থীদের আবাসন ও শৃঙ্খলা তদারকি', 'Student accommodation and discipline supervision', 'الإشراف على سكن الطلاب والنظام العام'],
+  },
 ];
 
 export const students = [
   { category: ['মক্তব', 'Maktab', 'المكتب'], title: ['আব্দুল্লাহ আল মামুন', 'Abdullah Al Mamun', 'عبد الله المأمون'], roll: '01' },
   { category: ['হিফজ', 'Hifz', 'التحفيظ'], title: ['মুহাম্মদ ইউসুফ', 'Muhammad Yusuf', 'محمد يوسف'], roll: '02' },
   { category: ['কিতাব', 'Kitab', 'الكتب'], title: ['আব্দুর রহমান', 'Abdur Rahman', 'عبد الرحمن'], roll: '03' },
+  { category: ['মক্তব', 'Maktab', 'المكتب'], title: ['আব্দুল্লাহ আল মামুন', 'Abdullah Al Mamun', 'عبد الله المأمون'], roll: '04' },
+  { category: ['হিফজ', 'Hifz', 'التحفيظ'], title: ['মুহাম্মদ ইউসুফ', 'Muhammad Yusuf', 'محمد يوسف'], roll: '02' },
+  { category: ['কিতাব', 'Kitab', 'الكتب'], title: ['আব্দুর রহমান', 'Abdur Rahman', 'عبد الرحمن'], roll: '03' },
+
 ];
 
 export const photos = [
@@ -154,4 +197,11 @@ export const photos = [
   { category: ['শ্রেণিকক্ষ', 'Classes', 'الفصول'], title: ['পাঠাগার সময়', 'Library Hour', 'ساعة المكتبة'], src: '/images/library.svg' },
   { category: ['অনুষ্ঠান', 'Events', 'الفعاليات'], title: ['বার্ষিক মাহফিল', 'Annual Mahfil', 'المحفل السنوي'], src: '/images/mahfil.svg' },
   { category: ['অনুষ্ঠান', 'Events', 'الفعاليات'], title: ['পুরস্কার বিতরণী', 'Prize Giving', 'حفل توزيع الجوائز'], src: '/images/prize.svg' },
+  { category: ['ক্যাম্পাস', 'Campus', 'الحرم'], title: ['মাদ্রাসা প্রাঙ্গণ', 'Courtyard', 'ساحة المدرسة'], src: '/images/courtyard.svg' },
+  { category: ['অনুষ্ঠান', 'Events', 'الفصول'], title: ['হিফজ শ্রেণি', 'Hifz Class', 'فصل التحفيظ'], src: '/images/class.svg' },
+  { category: ['শ্রেণিকক্ষ', 'Classes', 'الفصول'], title: ['পাঠাগার সময়', 'Library Hour', 'ساعة المكتبة'], src: '/images/library.svg' },
+  { category: ['ক্যাম্পাস', 'Campus', 'الفعاليات'], title: ['বার্ষিক মাহফিল', 'Annual Mahfil', 'المحفل السنوي'], src: '/images/mahfil.svg' },
+  { category: ['অনুষ্ঠান', 'Events', 'الفعاليات'], title: ['পুরস্কার বিতরণী', 'Prize Giving', 'حفل توزيع الجوائز'], src: '/images/prize.svg' },
+
+
 ];

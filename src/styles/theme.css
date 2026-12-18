@@ -259,7 +259,7 @@ body {
   overflow: visible;
   z-index: 4;
   opacity: 1;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.22s ease;
 }
 
 .nav-progress.is-done {
@@ -280,10 +280,10 @@ body {
     #065f87 30%,
     #0ea5e9 65%,
     #38bdf8 88%,
-    #bae6fd 100%
+    #45a296 100%
   );
   box-shadow: 0 0 12px rgba(14, 165, 233, 0.65);
-  animation: seaWaterLineSweep var(--net-duration) var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
+  animation: seaWaterLineSweep var(--net-duration) linear forwards;
 }
 
 .nav-progress__water-ball {
@@ -295,7 +295,7 @@ body {
   border-radius: 50%;
   background: radial-gradient(
     circle at 32% 28%,
-    #f0f9ff 0%,
+    #7876fa 0%,
     #7dd3fc 28%,
     #0284c7 68%,
     #082f49 100%
@@ -319,17 +319,27 @@ body {
   width: 5px;
   height: 3.5px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(17, 164, 197, 0.88);
   transform: rotate(-24deg);
 }
 
 @keyframes seaWaterLineSweep {
   0% {
     transform: scaleX(0);
+    animation-timing-function: cubic-bezier(0.2, 0.85, 0.4, 1);
   }
-  78% {
-    transform: scaleX(0.93);
+  25% {
+    transform: scaleX(0.38);
+    animation-timing-function: cubic-bezier(0.65, 0.05, 0.9, 0.45);
   }
+  55% {
+    transform: scaleX(0.58);
+    animation-timing-function: cubic-bezier(0.1, 0.9, 0.25, 1);
+  }
+  /* 82% {
+    transform: scaleX(0.76);
+    animation-timing-function: cubic-bezier(0.05, 0.95, 0.2, 1);
+  } */
   100% {
     transform: scaleX(1);
   }
@@ -349,7 +359,7 @@ body {
     border-radius: 50% 48% 52% 49%;
   }
   50% {
-    border-radius: 47% 53% 48% 52%;
+    border-radius: 57% 53% 48% 52%;
   }
 }
 
@@ -363,7 +373,6 @@ body {
     opacity: 0;
   }
 }
-
 /* ==========================================================================
    4. Floating Scroll-to-Top Button
    ========================================================================== */
@@ -994,7 +1003,7 @@ h2.left {
 
 .accordion-list {
   display: grid;
-  gap: 16px;
+  gap: 6px;
 }
 
 .acc {
@@ -1043,94 +1052,6 @@ h2.left {
   box-shadow: 0 8px 22px rgba(20, 35, 75, 0.07);
 }
 
-.acc-trigger {
-  width: 100%;
-  background: transparent;
-  border: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 2px;
-  font: inherit;
-  font-size: 1.08rem;
-  font-weight: 600;
-  color: var(--deep, #14234b);
-  text-align: start;
-  cursor: pointer;
-  transition: color 0.22s ease;
-}
-
-.acc:hover .acc-trigger {
-  color: var(--green, #196b45);
-}
-
-.acc:hover .acc-trigger span {
-  transform: translateX(3px);
-  transition: transform 0.25s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1));
-}
-
-[dir="rtl"] .acc:hover .acc-trigger span {
-  transform: translateX(-3px);
-}
-
-.acc-trigger svg {
-  flex-shrink: 0;
-  color: #55665f;
-  transition: transform 0.45s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)), color 0.22s ease;
-}
-
-.acc:hover .acc-trigger svg,
-.acc.is-open .acc-trigger svg {
-  color: var(--green, #196b45);
-}
-
-.acc.is-open .acc-trigger svg {
-  transform: rotate(180deg);
-}
-
-.acc-collapse {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 0.65s var(--ease-snappy, cubic-bezier(0.4, 0, 0.2, 1)),
-    opacity 0.45s ease;
-}
-
-.acc.is-open .acc-collapse {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  transition:
-    grid-template-rows 0.45s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)),
-    opacity 0.35s ease 0.08s;
-}
-
-.acc-collapse-inner {
-  overflow: hidden;
-  min-height: 0;
-}
-
-.acc-body {
-  padding: 0 2px 20px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .acc,
-  .acc::before,
-  .acc-trigger,
-  .acc-trigger span,
-  .acc-trigger svg,
-  .acc-collapse {
-    transition: none;
-  }
-}
-
-.members {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
-  gap: 20px;
-}
 
 /* ==========================================================================
    8. Blog, Details, Gallery & Lightbox
@@ -1311,25 +1232,55 @@ h2.left {
   z-index: 1200;
   background: rgba(5, 22, 18, 0.92);
   backdrop-filter: blur(5px);
-  display: grid;
-  place-items: center;
-  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
   animation: lightboxFadeIn 0.22s ease;
 }
 
 .lightbox-box {
   position: relative;
-  width: min(1200px, 95vw);
-  max-height: 94vh;
+  width: min(1100px, 94vw);
+  min-width: 0;
+  max-width: 100%;
+  max-height: 92dvh;
+  margin: auto;
   background: #ffffff;
   border-radius: 16px;
-  padding: 16px;
+  padding: 14px;
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
   display: flex;
   flex-direction: column;
   align-items: center;
+  overflow: hidden;
   animation: lightboxZoomIn 0.26s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1));
 }
+
+.lightbox-media {
+  width: 100%;
+  min-width: 0;
+  height: min(74dvh, 680px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0d1714;
+}
+
+.lightbox-media img {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+
 
 .lightbox-close {
   position: absolute;
@@ -1354,33 +1305,15 @@ h2.left {
   transform: scale(1.08);
 }
 
-.lightbox-media {
-  width: 100%;
-  min-height: min(65vh, 520px);
-  max-height: 82vh;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #0d1714;
-}
-
-.lightbox-media img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 82vh;
-  object-fit: contain;
-}
 
 .lightbox-caption {
-  margin-top: 12px;
+  margin: 10px 0 0;
   padding-inline: 12px;
   font-weight: 600;
   font-size: 1.05rem;
   color: var(--deep, #14234b);
   text-align: center;
+  flex-shrink: 0;
 }
 
 @keyframes lightboxFadeIn {
@@ -1399,27 +1332,25 @@ h2.left {
   }
 }
 
+
 @media (max-width: 720px) {
   .lightbox {
-    padding: 10px;
+    padding: 12px;
   }
 
   .lightbox-box {
-    width: 98vw;
-    max-height: 95vh;
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
     padding: 10px;
     border-radius: 12px;
   }
 
   .lightbox-media {
-    min-height: 55vh;
-    max-height: 78vh;
-  }
-
-  .lightbox-media img {
-    max-height: 78vh;
+    height: min(62dvh, 460px);
   }
 }
+
 
 @media (prefers-reduced-motion: reduce) {
   .tile,
@@ -1432,7 +1363,6 @@ h2.left {
     animation: none;
   }
 }
-
 /* ==========================================================================
    9. Admission Fee Table & Cut-Corner Timeline
    ========================================================================== */
@@ -2044,30 +1974,123 @@ footer .sub .ui-btn:focus-visible {
 
 /* motion css */
 
-
+.acc-trigger,
 .disclosure-trigger {
+  position: relative;
   display: flex;
-  align-items: center;
+  align-items: center; 
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
+  padding: 12px 2px;
   background: transparent;
   border: 0;
+  font: inherit;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--deep, #14234b);
+  text-align: start;
   cursor: pointer;
-  text-align: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.22s ease;
 }
 
 .disclosure-summary {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  line-height: 1.4;
 }
 
 .disclosure-chev {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  contain: layout style;
+  will-change: transform;
 }
 
-.disclosure-body {
-  padding-top: 8px;
+.disclosure-chev .chev,
+.acc-trigger svg {
+  display: block;
+  flex-shrink: 0;
+  color: #55665f;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: color 0.22s ease;
+}
+
+/* Motion owns rotation on .disclosure-chev; keep CSS transform off the SVG */
+.disclosure-chev .chev {
+  transform: none !important;
+}
+
+.acc:hover .acc-trigger,
+.acc:hover .disclosure-trigger {
+  color: var(--green, #196b45);
+}
+
+/* Slide only the summary text on hover, never the chevron */
+.acc:hover .acc-trigger .disclosure-summary {
+  display: inline-block;
+  transform: translateX(3px);
+  transition: transform 0.25s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+[dir="rtl"] .acc:hover .acc-trigger .disclosure-summary {
+  transform: translateX(-3px);
+}
+
+.acc:hover .acc-trigger svg,
+.acc.is-expanded .acc-trigger svg,
+.acc.is-open .acc-trigger svg {
+  color: var(--green, #196b45);
+}
+
+.disclosure-body,
+.acc-body {
+  padding: 0 2px 20px;
+}
+
+/* Keep only if another component still uses .acc-collapse */
+.acc-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.65s var(--ease-snappy, cubic-bezier(0.4, 0, 0.2, 1)),
+    opacity 0.45s ease;
+}
+
+.acc.is-open .acc-collapse {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.45s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 0.35s ease 0.08s;
+}
+
+.acc-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acc,
+  .acc::before,
+  .acc-trigger,
+  .disclosure-trigger,
+  .acc-trigger .disclosure-summary,
+  .disclosure-chev .chev,
+  .acc-trigger svg,
+  .acc-collapse {
+    transition: none;
+  }
+}
+
+.members {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 20px;
 }

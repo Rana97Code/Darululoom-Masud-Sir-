@@ -3,18 +3,21 @@ import { ArrowLeft, User, CalendarDays } from 'lucide-react';
 import Async from '../components/common/Async';
 import PageHeader from '../components/common/PageHeader';
 import Section from '../components/common/Section';
-import { useGetPostQuery, useGetPostsQuery } from '../services/api';
+import { contentApi } from '../services/endpoints';
+import { useAsyncData } from '../hooks/useAsyncData';
 import useT from '../hooks/useT';
 
 export default function BlogDetails() {
   const { id } = useParams();
-  const posts = useGetPostsQuery();
+  const postQ = useAsyncData(() => contentApi.getBlog(id), [id]);
+  const postsQ = useAsyncData(contentApi.getBlogs, []);
   const t = useT();
+
   return (
     <>
       <PageHeader title="blogDetails" />
       <Section>
-        <Async query={useGetPostQuery(id)}>
+        <Async query={postQ}>
           {(p) => (
             <div className="detail">
               <article className="card card-tone-ivory">
@@ -29,7 +32,7 @@ export default function BlogDetails() {
               </article>
               <aside className="card-tone-emerald">
                 <h3>{t('latestPosts')}</h3>
-                {posts.data?.filter((x) => x.id !== id).slice(0, 4).map((x) => (
+                {postsQ.data?.filter((x) => String(x.id) !== String(id)).slice(0, 4).map((x) => (
                   <Link key={x.id} to={`/blog/${x.id}`}>
                     {t(x.title)}
                     <small><bdi>{x.date}</bdi></small>

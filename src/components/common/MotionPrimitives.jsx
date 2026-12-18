@@ -149,11 +149,25 @@ export function MotionDisclosure({
         <span className="disclosure-summary">{summaryContent}</span>
         <motion.span
           className="disclosure-chev"
+          initial={false}
           animate={{ rotate: isOpen ? 180 : 0 }}
           transition={reduced ? { duration: 0 } : { duration: 0.35, ease: SMOOTH_EASE }}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            width: chevronSize,
+            height: chevronSize,
+            transformOrigin: '50% 50%',
+          }}
           aria-hidden="true"
         >
-          <ChevronDown size={chevronSize} className="chev" />
+          <ChevronDown
+            size={chevronSize}
+            className="chev"
+            style={{ display: 'block', flexShrink: 0 }}
+          />
         </motion.span>
       </button>
 

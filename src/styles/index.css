@@ -332,7 +332,7 @@ th {
   object-fit: cover;
 }
 
-.lightbox {
+/* .lightbox {
   position: fixed;
   inset: 0;
   z-index: 120;
@@ -349,7 +349,7 @@ th {
   max-width: 90vw;
   max-height: 70vh;
   border-radius: 10px;
-}
+} */
 
 .fab {
   position: fixed;

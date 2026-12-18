@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { MapPin, Phone, Mail, Send, Globe } from 'lucide-react';
-import { site, nav } from '../../data/content';
-import { useSubscribeMutation } from '../../services/api';
+import { contentApi, siteApi } from '../../services/endpoints';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import useT from '../../hooks/useT';
 
 const SOCIAL_ICONS = {
@@ -36,17 +37,39 @@ const SOCIAL_ICONS = {
 
 export default function Footer() {
   const t = useT();
-  const [subscribe, { isLoading, isSuccess }] = useSubscribeMutation();
-  const submit = (e) => {
+  const siteQ = useAsyncData(siteApi.getSite, []);
+  const navQ = useAsyncData(siteApi.getNav, []);
+  const site = siteQ.data;
+  const navList = Array.isArray(navQ.data) ? navQ.data : [];
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+
+  const submit = async (e) => {
     e.preventDefault();
-    subscribe(new FormData(e.target).get('email'));
-    e.target.reset();
+    const form = e.target;
+    const email = new FormData(form).get('email');
+
+    setIsLoading(true);
+    setIsSuccess(false);
+    try {
+      await contentApi.subscribe({ email });
+      setIsSuccess(true);
+      form.reset();
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const info = [
-    [Phone, t('callUs'), site.phone],
-    [Mail, t('mailUs'), site.email],
-    [MapPin, t('findUs'), t(site.address)],
+    [Phone, t('callUs'), site?.phone],
+    [Mail, t('mailUs'), site?.email],
+    [MapPin, t('findUs'), site?.address ? t(site.address) : ''],
+  ];
+
+  const socialLinks = [
+    ...(Array.isArray(site?.social) ? site.social : []),
+    ...(site?.whatsapp ? [['WhatsApp', site.whatsapp]] : []),
   ];
 
   return (
@@ -57,18 +80,20 @@ export default function Footer() {
             <Icon size={30} />
             <div>
               <h3>{title}</h3>
-              <p><bdi>{text}</bdi></p>
+              <p><bdi>{text || ''}</bdi></p>
             </div>
           </div>
         ))}
       </div>
       <div className="wrap fcols">
         <div>
-          <img src={site.logo} alt="" width="96" height="100" loading="lazy" decoding="async" />
-          <p>{t(site.about)}</p>
+          {site?.logo && (
+            <img src={site.logo} alt="" width="96" height="100" loading="lazy" decoding="async" />
+          )}
+          <p>{site?.about ? t(site.about) : ''}</p>
           <h3>{t('followUs')}</h3>
           <p className="socials">
-            {[...site.social, ['WhatsApp', site.whatsapp]].map(([n, url]) => {
+            {socialLinks.map(([n, url]) => {
               const key = n.toLowerCase();
               return (
                 <a
@@ -89,7 +114,7 @@ export default function Footer() {
         <div>
           <h3 className="ul">{t('usefulLinks')}</h3>
           <ul className="links">
-            {nav.map(([to, label]) => (
+            {navList.map(([to, label]) => (
               <li key={to}><Link to={to}>{t(label)}</Link></li>
             ))}
           </ul>
@@ -105,7 +130,7 @@ export default function Footer() {
         </div>
       </div>
       <p className="copy">
-        Copyright © {new Date().getFullYear()}, {t('copyright')} <b>{t(site.name)}</b>
+        Copyright © {new Date().getFullYear()}, {t('copyright')} <b>{site?.name ? t(site.name) : ''}</b>
       </p>
     </footer>
   );

@@ -7,7 +7,8 @@ import NoticeBoard from '../components/home/NoticeBoard';
 import PhotoGallery from '../components/home/PhotoGallery';
 import Stats from '../components/home/Stats';
 import ScrollReveal from '../components/common/ScrollReveal';
-import { useGetHomeQuery } from '../services/api';
+import { homeApi } from '../services/endpoints';
+import { useAsyncData } from '../hooks/useAsyncData';
 import useT from '../hooks/useT';
 
 const HERO_SLIDE_INTERVAL_MS = 4500;
@@ -19,7 +20,6 @@ function HeroSlider({ hero, fallbackSlides = [] }) {
     const raw = Array.isArray(hero?.images) && hero.images.length
       ? hero.images
       : [hero?.image, ...fallbackSlides];
-
     return [...new Set(raw.filter(Boolean))];
   }, [hero, fallbackSlides]);
 
@@ -31,11 +31,9 @@ function HeroSlider({ hero, fallbackSlides = [] }) {
 
   useEffect(() => {
     if (slides.length <= 1) return;
-
     const timer = setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % slides.length);
     }, HERO_SLIDE_INTERVAL_MS);
-
     return () => clearInterval(timer);
   }, [slides.length]);
 
@@ -79,80 +77,100 @@ function HeroSlider({ hero, fallbackSlides = [] }) {
 export default function Home() {
   const t = useT();
 
+  const heroQ = useAsyncData(homeApi.getHero, []);
+  const facilitiesQ = useAsyncData(homeApi.getFacilities, []);
+  const noticesQ = useAsyncData(homeApi.getNotices, []);
+  const eventsQ = useAsyncData(homeApi.getEvents, []);
+  const programsQ = useAsyncData(homeApi.getPrograms, []);
+  const galleryQ = useAsyncData(homeApi.getGallery, []);
+  const statsQ = useAsyncData(homeApi.getStats, []);
+
+  const fallbackSlides = [
+    ...(programsQ.data || []).map((p) => p.image),
+    ...(galleryQ.data?.photos || []).map((p) => p.image),
+  ].filter(Boolean);
+
   return (
-    <Async query={useGetHomeQuery()}>
-      {(d) => {
-        const fallbackSlides = [
-          ...(d.programs || []).map((p) => p.image),
-          ...(d.gallery?.photos || []).map((p) => p.image),
-        ].filter(Boolean);
+    <>
+      <Async query={heroQ}>
+        {(hero) => <HeroSlider hero={hero} fallbackSlides={fallbackSlides} />}
+      </Async>
 
-        return (
-          <>
-            <HeroSlider hero={d.hero} fallbackSlides={fallbackSlides} />
+      <ScrollReveal>
+        <Section title="ourFacilities" tint>
+          <Async query={facilitiesQ}>
+            {(facilities) => (
+              <Carousel>
+                {facilities.map((f, i) => (
+                  <article
+                    key={f.id ?? i}
+                    className={`slide pcard pad card-tone-${['emerald', 'sand', 'sky'][i % 3]}`}
+                  >
+                    <h3>{t(f.title)}</h3>
+                    <p>{t(f.text)}</p>
+                  </article>
+                ))}
+              </Carousel>
+            )}
+          </Async>
+        </Section>
+      </ScrollReveal>
 
-            <ScrollReveal>
-              <Section title="ourFacilities" tint>
-                <Carousel>
-                  {d.facilities.map((f, i) => (
-                    <article
-                      key={i}
-                      className={`slide pcard pad card-tone-${['emerald', 'sand', 'sky'][i % 3]}`}
-                    >
-                      <h3>{t(f.title)}</h3>
-                      <p>{t(f.text)}</p>
-                    </article>
-                  ))}
-                </Carousel>
-              </Section>
-            </ScrollReveal>
+      <ScrollReveal delay={80}>
+        <Section>
+          <div className="two">
+            <Async query={noticesQ}>
+              {(notices) => <NoticeBoard title="latestNotices" items={notices} tone="sand" />}
+            </Async>
+            <Async query={eventsQ}>
+              {(events) => <NoticeBoard title="latestEvents" items={events} tone="sky" />}
+            </Async>
+          </div>
+        </Section>
+      </ScrollReveal>
 
-            <ScrollReveal delay={80}>
-              <Section>
-                <div className="two">
-                  <NoticeBoard title="latestNotices" items={d.notices} tone="sand" />
-                  <NoticeBoard title="latestEvents" items={d.events} tone="sky" />
-                </div>
-              </Section>
-            </ScrollReveal>
+      <ScrollReveal delay={80}>
+        <Section title="ourPrograms" tint>
+          <Async query={programsQ}>
+            {(programs) => (
+              <Carousel>
+                {programs.map((p, i) => (
+                  <article
+                    key={p.id ?? i}
+                    className={`slide third pcard card-tone-${['emerald', 'sky', 'sand'][i % 3]}`}
+                  >
+                    {p.image ? (
+                      <img src={p.image} alt={t(p.title)} loading="lazy" decoding="async" />
+                    ) : (
+                      <div className="noimg">{t('noImage')}</div>
+                    )}
+                    <h3>{t(p.title)}</h3>
+                    <Link className="btn solid" to="/admission">
+                      {t('admissionInfo')}
+                    </Link>
+                  </article>
+                ))}
+              </Carousel>
+            )}
+          </Async>
+        </Section>
+      </ScrollReveal>
 
-            <ScrollReveal delay={80}>
-              <Section title="ourPrograms" tint>
-                <Carousel>
-                  {d.programs.map((p, i) => (
-                    <article
-                      key={i}
-                      className={`slide third pcard card-tone-${['emerald', 'sky', 'sand'][i % 3]}`}
-                    >
-                      {p.image ? (
-                        <img src={p.image} alt={t(p.title)} loading="lazy" decoding="async" />
-                      ) : (
-                        <div className="noimg">{t('noImage')}</div>
-                      )}
-                      <h3>{t(p.title)}</h3>
-                      <Link className="btn solid" to="/admission">
-                        {t('admissionInfo')}
-                      </Link>
-                    </article>
-                  ))}
-                </Carousel>
-              </Section>
-            </ScrollReveal>
+      <ScrollReveal delay={80}>
+        <Section title="photoGallery">
+          <Async query={galleryQ}>
+            {(gallery) => <PhotoGallery {...gallery} />}
+          </Async>
+        </Section>
+      </ScrollReveal>
 
-            <ScrollReveal delay={80}>
-              <Section title="photoGallery">
-                <PhotoGallery {...d.gallery} />
-              </Section>
-            </ScrollReveal>
-
-            <ScrollReveal delay={80}>
-              <Section title="currentStats" tint>
-                <Stats items={d.stats} />
-              </Section>
-            </ScrollReveal>
-          </>
-        );
-      }}
-    </Async>
+      <ScrollReveal delay={80}>
+        <Section title="currentStats" tint>
+          <Async query={statsQ}>
+            {(stats) => <Stats items={stats} />}
+          </Async>
+        </Section>
+      </ScrollReveal>
+    </>
   );
 }

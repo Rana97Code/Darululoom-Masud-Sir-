@@ -8,13 +8,22 @@ import ScrollReveal from '../components/common/ScrollReveal';
 import ActionButton from '../components/common/ActionButton';
 import { BlurFilterGrid, BlurFilterItem } from '../components/common/MotionPrimitives';
 import useFilter from '../hooks/useFilter';
-import { useGetPostsQuery } from '../services/api';
+import { contentApi } from '../services/endpoints';
+import { useAsyncData } from '../hooks/useAsyncData';
 import useT from '../hooks/useT';
 
 const PAGE_SIZE = 15;
 
 function BlogContent({ posts }) {
-  const filter = useFilter(posts);
+  const normalizedPosts = Array.isArray(posts)
+    ? posts
+    : Array.isArray(posts?.data)
+      ? posts.data
+      : Array.isArray(posts?.posts)
+        ? posts.posts
+        : [];
+
+  const filter = useFilter(normalizedPosts);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const t = useT();
 
@@ -22,20 +31,22 @@ function BlogContent({ posts }) {
     setVisibleCount(PAGE_SIZE);
   }, [filter.animBatch]);
 
-  const visiblePosts = filter.found.slice(0, visibleCount);
-  const hasMore = visibleCount < filter.found.length;
+  const found = Array.isArray(filter.found) ? filter.found : [];
+  const visiblePosts = found.slice(0, visibleCount);
+  const hasMore = visibleCount < found.length;
 
   return (
     <>
       <FilterBar {...filter} />
 
       <BlurFilterGrid
+        key={filter.animBatch}
         className="bgrid"
         batchKey={filter.animBatch}
         staggerStep={0.08}
       >
         {visiblePosts.map((p, idx) => {
-          const key = `${filter.animBatch}-${p.id ?? idx}`;
+          const key = `${filter.animBatch}-${p.id ?? 'post'}-${idx}`;
           return (
             <BlurFilterItem key={key} itemKey={key}>
               <BlogCard post={p} />
@@ -44,7 +55,7 @@ function BlogContent({ posts }) {
         })}
       </BlurFilterGrid>
 
-      {filter.found.length === 0 && !filter.isFiltering && (
+      {found.length === 0 && !filter.isFiltering && (
         <p className="empty-msg">
           {t('noResults') !== 'noResults' ? t('noResults') : 'No posts found.'}
         </p>
@@ -66,6 +77,8 @@ function BlogContent({ posts }) {
 }
 
 export default function Blog() {
+  const postsQ = useAsyncData(contentApi.getBlogs, []);
+
   return (
     <>
       <ScrollReveal immediate>
@@ -74,7 +87,7 @@ export default function Blog() {
 
       <ScrollReveal>
         <Section>
-          <Async query={useGetPostsQuery()}>
+          <Async query={postsQ}>
             {(posts) => <BlogContent posts={posts} />}
           </Async>
         </Section>

@@ -3,7 +3,8 @@ import { Link, NavLink, useLocation } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { Menu, X, Phone, Mail, ArrowUp } from 'lucide-react';
 import { setLang, toggleMenu, closeMenu } from '../../features/ui/uiSlice';
-import { nav, site } from '../../data/content';
+import { siteApi } from '../../services/endpoints';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import ActionButton from '../common/ActionButton';
 import useT from '../../hooks/useT';
 
@@ -13,10 +14,6 @@ const langs = [
   ['ar', 'العربية'],
 ];
 
-/**
- * Estimates a real-time duration (in ms) for the left-to-right sea-water ball
- * based on browser network speed (Network Information API).
- */
 function getNetworkProgressDuration() {
   let baseMs = 950;
 
@@ -37,7 +34,7 @@ function getNetworkProgressDuration() {
     } else if (effectiveType === '3g') {
       baseMs = 1550;
     } else if (effectiveType === '4g') {
-      baseMs = 700;
+      baseMs = 900;
     }
 
     if (typeof conn.downlink === 'number' && conn.downlink > 0) {
@@ -54,6 +51,12 @@ export default function Header() {
   const dispatch = useDispatch();
   const t = useT();
   const { pathname, search } = useLocation();
+
+  const siteQ = useAsyncData(siteApi.getSite, []);
+  const navQ = useAsyncData(siteApi.getNav, []);
+  const site = siteQ.data;
+  const navList = Array.isArray(navQ.data) ? navQ.data : [];
+  const brandNames = Array.isArray(site?.name) ? site.name : [];
 
   const topRef = useRef(null);
   const navRef = useRef(null);
@@ -125,38 +128,44 @@ export default function Header() {
   return (
     <>
       <header className="site-header" dir="ltr">
-          <div
-            key={progressKey}
-            className={`nav-progress${progressActive ? ' is-running' : ' is-done'}`}
-            style={{ '--net-duration': `${durationMs}ms` }}
-            dir="ltr"
-            aria-hidden="true"
-          >
-            <span className="nav-progress__track">
-              <span className="nav-progress__water-ball" />
-            </span>
-          </div>
+        <div
+          key={progressKey}
+          className={`nav-progress${progressActive ? ' is-running' : ' is-done'}`}
+          style={{ '--net-duration': `${durationMs}ms` }}
+          dir="ltr"
+          aria-hidden="true"
+        >
+          <span className="nav-progress__track">
+            <span className="nav-progress__water-ball" />
+          </span>
+        </div>
 
         <div className="wrap top" ref={topRef}>
           <Link to="/" className="brand" onClick={() => dispatch(closeMenu())}>
-            <img src={site.logo} decoding="async" alt="Darul Uloom Islamia Logo" />
+            {site?.logo && (
+              <img src={site.logo} decoding="async" alt="Darul Uloom Islamia Logo" />
+            )}
             <div className="brand-names">
-              <span className="bn-name">{site.name[0]}</span>
-              <span className="ar-name" lang="ar">{site.name[2]}</span>
-              <span className="en-name">{site.name[1]}</span>
+              <span className="bn-name">{brandNames[0] || ''}</span>
+              <span className="ar-name" lang="ar">{brandNames[2] || ''}</span>
+              <span className="en-name">{brandNames[1] || ''}</span>
             </div>
           </Link>
 
           <div className="header-right">
             <div className="contact">
-              <a href={`tel:${site.phone}`} className="contact-item">
-                <Phone size={15} />
-                <span>{site.phone}</span>
-              </a>
-              <a href={`mailto:${site.email}`} className="contact-item">
-                <Mail size={15} />
-                <span>{site.email}</span>
-              </a>
+              {site?.phone && (
+                <a href={`tel:${site.phone}`} className="contact-item">
+                  <Phone size={15} />
+                  <span>{site.phone}</span>
+                </a>
+              )}
+              {site?.email && (
+                <a href={`mailto:${site.email}`} className="contact-item">
+                  <Mail size={15} />
+                  <span>{site.email}</span>
+                </a>
+              )}
 
               <div className="langs" role="group" aria-label="Language selector">
                 {renderLangButtons('lang', 'fade-click')}
@@ -175,20 +184,18 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Spacer prevents page jump when .menu becomes fixed */}
         {isSticky && <div style={{ height: navHeight }} aria-hidden="true" />}
 
         <nav
           ref={navRef}
           className={`menu${menuOpen ? ' open' : ''}${isSticky ? ' is-sticky' : ''}`}
         >
-
           <div className="wrap">
             <div className="mobile-langs" role="group" aria-label="Mobile language selector">
               {renderLangButtons('lang', 'fade-click')}
             </div>
 
-            {nav.map(([to, label]) => (
+            {navList.map(([to, label]) => (
               <NavLink
                 key={to}
                 to={to}
