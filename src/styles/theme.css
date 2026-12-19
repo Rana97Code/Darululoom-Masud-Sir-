@@ -249,7 +249,8 @@ body {
    3b. Top-of-Navbar Sea-Water Ball Left-to-Right Speed-Aware Progress
    ========================================================================== */
 .nav-progress {
-  --net-duration: 950ms;
+  --net-duration: 1100ms;
+  --ease-water: cubic-bezier(0.22, 1, 0.36, 1);
   position: absolute;
   top: 0;
   left: 0;
@@ -259,7 +260,7 @@ body {
   overflow: visible;
   z-index: 4;
   opacity: 1;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.45s var(--ease-water);
 }
 
 .nav-progress.is-done {
@@ -282,14 +283,15 @@ body {
     #38bdf8 88%,
     #45a296 100%
   );
-  box-shadow: 0 0 12px rgba(14, 165, 233, 0.65);
-  animation: seaWaterLineSweep var(--net-duration) linear forwards;
+  box-shadow: 0 0 12px rgba(14, 165, 233, 0.55);
+  will-change: transform;
+  animation: seaWaterLineSweep var(--net-duration) var(--ease-water) forwards;
 }
 
 .nav-progress__water-ball {
   position: absolute;
   top: 50%;
-  right: -7px;
+  right: -8px;
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -301,14 +303,15 @@ body {
     #082f49 100%
   );
   box-shadow:
-    0 0 12px rgba(56, 189, 248, 0.85),
-    0 3px 8px rgba(2, 132, 199, 0.5),
-    inset -2px -3px 5px rgba(8, 47, 73, 0.55),
-    inset 2px 2px 4px rgba(255, 255, 255, 0.85);
-  transform: translateY(-50%);
+    0 0 12px rgba(56, 189, 248, 0.75),
+    0 3px 8px rgba(2, 132, 199, 0.4),
+    inset -2px -3px 5px rgba(8, 47, 73, 0.5),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.8);
+  transform: translate3d(0, -50%, 0);
+  will-change: transform, border-radius;
   animation:
-    seaWaterBallRoll var(--net-duration) linear forwards,
-    seaWaterBallSlosh 0.55s ease-in-out infinite;
+    seaWaterBallGlide var(--net-duration) var(--ease-water) forwards,
+    seaWaterBallSlosh 1.8s ease-in-out infinite;
 }
 
 .nav-progress__water-ball::after {
@@ -319,47 +322,34 @@ body {
   width: 5px;
   height: 3.5px;
   border-radius: 50%;
-  background: rgba(17, 164, 197, 0.88);
+  background: rgba(255, 255, 255, 0.65);
   transform: rotate(-24deg);
 }
 
 @keyframes seaWaterLineSweep {
-  0% {
+  from {
     transform: scaleX(0);
-    animation-timing-function: cubic-bezier(0.2, 0.85, 0.4, 1);
   }
-  25% {
-    transform: scaleX(0.38);
-    animation-timing-function: cubic-bezier(0.65, 0.05, 0.9, 0.45);
-  }
-  55% {
-    transform: scaleX(0.58);
-    animation-timing-function: cubic-bezier(0.1, 0.9, 0.25, 1);
-  }
-  /* 82% {
-    transform: scaleX(0.76);
-    animation-timing-function: cubic-bezier(0.05, 0.95, 0.2, 1);
-  } */
-  100% {
+  to {
     transform: scaleX(1);
   }
 }
 
-@keyframes seaWaterBallRoll {
-  0% {
-    transform: translateY(-50%) rotate(0deg) scale(0.85);
+@keyframes seaWaterBallGlide {
+  from {
+    transform: translate3d(0, -50%, 0) scale(0.88) rotate(0deg);
   }
-  100% {
-    transform: translateY(-50%) rotate(540deg) scale(1.06);
+  to {
+    transform: translate3d(0, -50%, 0) scale(1.04) rotate(360deg);
   }
 }
 
 @keyframes seaWaterBallSlosh {
   0%, 100% {
-    border-radius: 50% 48% 52% 49%;
+    border-radius: 50% 49% 51% 50%;
   }
   50% {
-    border-radius: 57% 53% 48% 52%;
+    border-radius: 54% 51% 49% 52%;
   }
 }
 
@@ -367,7 +357,10 @@ body {
   .nav-progress__track,
   .nav-progress__water-ball {
     animation: none;
-    transform: scaleX(1) translateY(-50%);
+    transform: scaleX(1);
+  }
+  .nav-progress__water-ball {
+    transform: translate3d(0, -50%, 0);
   }
   .nav-progress.is-done {
     opacity: 0;
@@ -1364,6 +1357,24 @@ h2.left {
   }
 }
 
+/* ==========================================================================
+   9. Staff Profile
+   ========================================================================== */
+.staff-card__cta {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0.85;
+}
+
+.staff-modal__summary {
+  margin: 0 0 16px;
+  line-height: 1.55;
+  opacity: 0.9;
+}
 
 /* ==========================================================================
    9. Student Profile

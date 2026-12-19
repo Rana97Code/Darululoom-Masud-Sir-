@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { UserRound } from 'lucide-react';
+import { X } from 'lucide-react';
 import Async from '../components/common/Async';
 import PageHeader from '../components/common/PageHeader';
 import Section from '../components/common/Section';
@@ -13,10 +13,135 @@ import useT from '../hooks/useT';
 
 const tones = ['emerald', 'sky', 'sand'];
 const PAGE_SIZE = 15;
+const DEFAULT_AVATAR = '/images/person.svg';
+
+const label = (t, key, fallback) => (t(key) !== key ? t(key) : fallback);
+
+function getInitials(name = '') {
+  const cleaned = String(name).trim();
+  if (!cleaned) return 'ST';
+
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${Array.from(parts[0])[0] ?? ''}${Array.from(parts[1])[0] ?? ''}`.toUpperCase();
+  }
+  return Array.from(cleaned).slice(0, 2).join('').toUpperCase();
+}
+
+function StaffAvatar({ src, name, alt, className, badgeClassName = '' }) {
+  const [failed, setFailed] = useState(false);
+  const initials = getInitials(name ?? alt);
+  const resolvedSrc = !failed && src ? src : DEFAULT_AVATAR;
+
+  return (
+    <span className="student-avatar-box">
+      <img
+        src={resolvedSrc}
+        alt={alt}
+        className={className}
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
+      <span className={`student-avatar-initials ${badgeClassName}`} aria-hidden="true">
+        {initials}
+      </span>
+    </span>
+  );
+}
+
+function getStaffDetails(member, t) {
+  const entries = [
+    { key: 'department', fallback: 'Department', value: t(member.category) },
+    { key: 'designation', fallback: 'Designation', value: member.designation ? t(member.designation) : null },
+    { key: 'idCode', fallback: 'ID / Code', value: member.regCode ?? member.code ?? member.id },
+    { key: 'shift', fallback: 'Shift', value: member.shift },
+    { key: 'bloodGroup', fallback: 'Blood Group', value: member.bloodGroup },
+    { key: 'phone', fallback: 'Phone', value: member.phone },
+    { key: 'email', fallback: 'Email', value: member.email },
+    { key: 'joinedAt', fallback: 'Joined', value: member.joinedAt },
+  ];
+
+  return entries.filter((item) => item.value !== undefined && item.value !== null && item.value !== '');
+}
+
+function StaffModal({ member, t, onClose }) {
+  useEffect(() => {
+    if (!member) return undefined;
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [member, onClose]);
+
+  if (!member) return null;
+
+  const details = getStaffDetails(member, t);
+  const summaryText = member.text ? t(member.text) : '';
+
+  return (
+    <div
+      className="student-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="staff-modal-title"
+      onClick={onClose}
+    >
+      <div
+        className="card-tone-ivory student-modal"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          className="student-modal__close"
+          aria-label="Close modal"
+          onClick={onClose}
+        >
+          <X size={20} />
+        </button>
+
+        <div className="student-modal__header">
+          <StaffAvatar
+            src={member.image}
+            name={t(member.title)}
+            alt={t(member.title)}
+            className="student-modal__avatar"
+            badgeClassName="student-avatar-initials--lg"
+          />
+          <div>
+            <h3 id="staff-modal-title">{t(member.title)}</h3>
+            <b>{t(member.category)}</b>
+          </div>
+        </div>
+
+        {summaryText && <p className="staff-modal__summary">{summaryText}</p>}
+
+        {details.length > 0 && (
+          <dl className="student-modal__grid">
+            {details.map(({ key, fallback, value }) => (
+              <div key={key} className="student-modal__item">
+                <dt>{label(t, key, fallback)}</dt>
+                <dd><bdi>{value}</bdi></dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function StaffContent({ staff }) {
   const filter = useFilter(staff);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [selectedStaff, setSelectedStaff] = useState(null);
   const t = useT();
 
   // Reset pagination to 15 whenever filter results change
@@ -44,22 +169,42 @@ function StaffContent({ staff }) {
               key={key}
               itemKey={key}
               as="li"
-              className={`card center card-tone-${tones[idx % 3]}`}
+              className={`card center card-tone-${tones[idx % 3]} student-card--clickable`}
             >
-              <span className="icon">
-                <UserRound size={34} />
-              </span>
-              <h3>{t(p.title)}</h3>
-              <b>{t(p.category)}</b>
-              <p>{t(p.text)}</p>
+              <button
+                type="button"
+                className="student-card-trigger"
+                onClick={() => setSelectedStaff(p)}
+              >
+                <span className="icon student-avatar-wrap">
+                  <StaffAvatar
+                    src={p.image}
+                    name={t(p.title)}
+                    alt={t(p.title)}
+                    className="student-avatar"
+                  />
+                </span>
+                <h3>{t(p.title)}</h3>
+                <b>{t(p.category)}</b>
+                <p>{t(p.text)}</p>
+                 {/* <span className="staff-card__cta">
+                  {label(t, 'seeDetails', 'See Details')}
+                </span> */}
+              </button>
             </BlurFilterItem>
           );
         })}
       </BlurFilterGrid>
 
+      <StaffModal
+        member={selectedStaff}
+        t={t}
+        onClose={() => setSelectedStaff(null)}
+      />
+
       {!filter.isFiltering && !filter.found.length && (
         <p className="empty-msg">
-          {t('noMatch') !== 'noMatch' ? t('noMatch') : 'No staff found.'}
+          {label(t, 'noMatch', 'No staff found.')}
         </p>
       )}
 
@@ -70,7 +215,7 @@ function StaffContent({ staff }) {
             effect="fade-click"
             onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
           >
-            {t('showMore') !== 'showMore' ? t('showMore') : 'Show More'}
+            {label(t, 'showMore', 'Show More')}
           </ActionButton>
         </div>
       )}
