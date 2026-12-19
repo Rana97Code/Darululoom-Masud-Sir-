@@ -40,19 +40,24 @@ function BlogContent({ posts }) {
       <FilterBar {...filter} />
 
       <BlurFilterGrid
-        key={filter.animBatch}
-        className="bgrid"
-        batchKey={filter.animBatch}
-        staggerStep={0.08}
+        as="div"
+        filterKey={filter.animBatch}
       >
-        {visiblePosts.map((p, idx) => {
-          const key = `${filter.animBatch}-${p.id ?? 'post'}-${idx}`;
-          return (
-            <BlurFilterItem key={key} itemKey={key}>
-              <BlogCard post={p} />
-            </BlurFilterItem>
-          );
-        })}
+        <div className="bgrid">
+          {visiblePosts.map((p, idx) => {
+            const key = p.id ?? `post-${idx}`;
+            return (
+              <BlurFilterItem
+                key={key}
+                itemKey={key}
+                index={idx}
+                useBlur={false}
+              >
+                <BlogCard post={p} />
+              </BlurFilterItem>
+            );
+          })}
+        </div>
       </BlurFilterGrid>
 
       {found.length === 0 && !filter.isFiltering && (

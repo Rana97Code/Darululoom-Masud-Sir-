@@ -6,6 +6,7 @@ import Section from '../components/common/Section';
 import FilterBar from '../components/common/FilterBar';
 import ScrollReveal from '../components/common/ScrollReveal';
 import ActionButton from '../components/common/ActionButton';
+import AnimatedModal from '../components/common/AnimatedModal';
 import { BlurFilterGrid, BlurFilterItem } from '../components/common/MotionPrimitives';
 import useFilter from '../hooks/useFilter';
 import { directoryApi } from '../services/endpoints';
@@ -16,12 +17,18 @@ const PAGE_SIZE = 15;
 
 function Photo({ p, eager = false }) {
   const t = useT();
-  return p.src ? (
+  const imageValue = p.src ?? p.image ?? p.imageUrl ?? p.image_url ?? p.photo ?? p.photoUrl ?? p.photo_url ?? p.url;
+  const src = typeof imageValue === 'string'
+    ? imageValue
+    : imageValue?.url ?? imageValue?.src ?? imageValue?.image;
+
+  return src ? (
     <img
-      src={p.src}
-      alt={t(p.title)}
+      src={src}
+      alt={p.title ? t(p.title) : ''}
       loading={eager ? 'eager' : 'lazy'}
-      decoding="async"
+      decoding={eager ? 'sync' : 'async'}
+      fetchPriority={eager ? 'high' : 'auto'}
     />
   ) : (
     <Image size={48} aria-hidden="true" />
@@ -67,35 +74,36 @@ function GalleryContent({ photos }) {
       <FilterBar {...filter} />
 
       <BlurFilterGrid
-        key={filter.animBatch}
-        className="grid gallery-grid"
-        batchKey={filter.animBatch}
-        staggerStep={0.07}
+        as="div"
+        filterKey={filter.animBatch}
       >
-      {visiblePhotos.map((p, idx) => {
-        const itemKey = p.id != null ? `${p.id}-${idx}` : `${p.src ?? 'photo'}-${idx}`;
-        return (
-          <BlurFilterItem
-            key={itemKey}
-            itemKey={itemKey}
-            as="button"
-            type="button"
-            index={idx}
-            className="tile card-tone-emerald"
-            softStart
-            slow
-            onClick={() => setOpen(p)}
-          >
-            <div className="tile-media">
-              <Photo p={p} />
-              <span className="tile-zoom" aria-hidden="true">
-                <ZoomIn size={18} />
-              </span>
-            </div>
-            <span className="tile-title">{t(p.title)}</span>
-          </BlurFilterItem>
-        );
-      })}
+        <div className="grid gallery-grid">
+          {visiblePhotos.map((p, idx) => {
+            const itemKey = p.id != null ? `${p.id}-${idx}` : `${p.src ?? p.image ?? p.image_url ?? 'photo'}-${idx}`;
+            return (
+              <BlurFilterItem
+                key={itemKey}
+                itemKey={itemKey}
+                as="button"
+                type="button"
+                index={idx}
+                className="tile card-tone-emerald"
+                softStart
+                slow
+                useBlur={false}
+                onClick={() => setOpen(p)}
+              >
+                <div className="tile-media">
+                  <Photo p={p} />
+                  <span className="tile-zoom" aria-hidden="true">
+                    <ZoomIn size={18} />
+                  </span>
+                </div>
+                <span className="tile-title">{t(p.title)}</span>
+              </BlurFilterItem>
+            );
+          })}
+        </div>
       </BlurFilterGrid>
 
       {!filter.isFiltering && filteredPhotos.length === 0 && (
@@ -120,15 +128,15 @@ function GalleryContent({ photos }) {
         </div>
       )}
 
-      {open && (
-        <div
-          className="lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t(open.title)}
-          onClick={() => setOpen(null)}
-        >
-          <div className="lightbox-box" onClick={(e) => e.stopPropagation()}>
+      <AnimatedModal
+        open={Boolean(open)}
+        onClose={() => setOpen(null)}
+        backdropClassName="lightbox"
+        panelClassName="lightbox-box"
+        aria-label={open ? t(open.title) : undefined}
+      >
+        {open && (
+          <>
             <button
               type="button"
               className="lightbox-close"
@@ -145,9 +153,9 @@ function GalleryContent({ photos }) {
             </div>
 
             <p className="lightbox-caption">{t(open.title)}</p>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AnimatedModal>
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import useT from './useT';
 
 export default function useFilter(items) {
@@ -23,17 +23,12 @@ export default function useFilter(items) {
     });
   }, [items, activeCategory, query, t.lang]);
 
-  const [animBatch, setAnimBatch] = useState(0);
   const filterKey = `${activeCategory}__${query.trim().toLowerCase()}__${t.lang}`;
-
-  useEffect(() => {
-    setAnimBatch((prev) => prev + 1);
-  }, [filterKey]);
 
   return {
     found,
     isFiltering: false,
-    animBatch,
+    animBatch: filterKey,
     query,
     setQuery,
     category: activeCategory,

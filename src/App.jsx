@@ -18,6 +18,7 @@ import NoticeDetail from './pages/NoticeDetail';
 import Contact from './pages/Contact';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import ErrorPage from './pages/ErrorPage';
+import { PageRevealProvider } from './app/PageRevealContext';
 
 const PAGE_EASE = [0.22, 1, 0.36, 1];
 
@@ -44,7 +45,7 @@ export default function App() {
     >
       <Header />
       <main>
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="wait">
           <motion.div
             key={pathname}
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
@@ -56,22 +57,24 @@ export default function App() {
                 : { duration: 0.55, ease: PAGE_EASE }
             }
           >
-            <ErrorBoundary key={pathname}>
-              <Routes location={location}>
-                <Route path="/" element={<Home />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/admission" element={<Admission />} />
-                <Route path="/notice" element={<Notice />} />
-                <Route path="/man-power" element={<Staff />} />
-                <Route path="/student-profile" element={<Students />} />
-                <Route path="/blog" element={<Blog />} />
-                <Route path="/blog/:id" element={<BlogDetails />} />
-                <Route path="/notice-detail/:id" element={<NoticeDetail />} />
-                <Route path="/gallery" element={<Gallery />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="*" element={<ErrorPage code={404} />} />
-              </Routes>
-            </ErrorBoundary>
+            <PageRevealProvider>
+              <ErrorBoundary key={pathname}>
+                <Routes location={location}>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/admission" element={<Admission />} />
+                  <Route path="/notice" element={<Notice />} />
+                  <Route path="/man-power" element={<Staff />} />
+                  <Route path="/student-profile" element={<Students />} />
+                  <Route path="/blog" element={<Blog />} />
+                  <Route path="/blog/:id" element={<BlogDetails />} />
+                  <Route path="/notice-detail/:id" element={<NoticeDetail />} />
+                  <Route path="/gallery" element={<Gallery />} />
+                  <Route path="/contact" element={<Contact />} />
+                  <Route path="*" element={<ErrorPage code={404} />} />
+                </Routes>
+              </ErrorBoundary>
+            </PageRevealProvider>
           </motion.div>
         </AnimatePresence>
       </main>

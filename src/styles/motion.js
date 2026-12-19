@@ -1,23 +1,23 @@
 export const MOTION = {
   filter: {
-    delayMs: 140,
-    staggerStepMs: 55,
+    delayMs: 90,
+    staggerStepMs: 38,
     staggerMaxItems: 8,
   },
   collapse: {
-    durationMs: 520,
-    openDelayFrames: 2,
+    durationMs: 380,
+    openDelayFrames: 1,
   },
   carousel: {
-    scrollDurationMs: 900,
+    scrollDurationMs: 750,
     stepRatio: 0.8,
     minStepPx: 240,
     maxFadeRatio: 0.65,
     minFadeSpanPx: 180,
-    minSideOpacity: 0.32,
-    maxSideOpacity: 0.72,
-    minSideScale: 0.94,
-    maxSideScale: 0.985,
+    minSideOpacity: 0.36,
+    maxSideOpacity: 0.76,
+    minSideScale: 0.955,
+    maxSideScale: 0.988,
   },
 };
 

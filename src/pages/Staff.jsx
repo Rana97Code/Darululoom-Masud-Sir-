@@ -5,6 +5,7 @@ import PageHeader from '../components/common/PageHeader';
 import Section from '../components/common/Section';
 import FilterBar from '../components/common/FilterBar';
 import ActionButton from '../components/common/ActionButton';
+import AnimatedModal from '../components/common/AnimatedModal';
 import { BlurFilterGrid, BlurFilterItem } from '../components/common/MotionPrimitives';
 import useFilter from '../hooks/useFilter';
 import { directoryApi } from '../services/endpoints';
@@ -81,23 +82,18 @@ function StaffModal({ member, t, onClose }) {
     };
   }, [member, onClose]);
 
-  if (!member) return null;
-
-  const details = getStaffDetails(member, t);
-  const summaryText = member.text ? t(member.text) : '';
+  const details = member ? getStaffDetails(member, t) : [];
+  const summaryText = member?.text ? t(member.text) : '';
 
   return (
-    <div
-      className="student-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
+    <AnimatedModal
+      open={Boolean(member)}
+      onClose={onClose}
       aria-labelledby="staff-modal-title"
-      onClick={onClose}
+      panelClassName="card-tone-ivory student-modal"
     >
-      <div
-        className="card-tone-ivory student-modal"
-        onClick={(e) => e.stopPropagation()}
-      >
+      {member && (
+        <>
         <button
           type="button"
           className="student-modal__close"
@@ -133,8 +129,9 @@ function StaffModal({ member, t, onClose }) {
             ))}
           </dl>
         )}
-      </div>
-    </div>
+        </>
+      )}
+    </AnimatedModal>
   );
 }
 
@@ -157,43 +154,42 @@ function StaffContent({ staff }) {
       <FilterBar {...filter} />
 
       <BlurFilterGrid
-        as="ul"
-        className="grid"
-        batchKey={filter.animBatch}
-        staggerStep={0.08}
+        as="div"
+        filterKey={filter.animBatch}
       >
-        {visibleStaff.map((p, idx) => {
-          const key = `${filter.animBatch}-${p.id ?? idx}`;
-          return (
-            <BlurFilterItem
-              key={key}
-              itemKey={key}
-              as="li"
-              className={`card center card-tone-${tones[idx % 3]} student-card--clickable`}
-            >
-              <button
-                type="button"
-                className="student-card-trigger"
-                onClick={() => setSelectedStaff(p)}
+        <ul className="grid">
+          {visibleStaff.map((p, idx) => {
+            const key = p.id ?? idx;
+            return (
+              <BlurFilterItem
+                key={key}
+                itemKey={key}
+                index={idx}
+                as="li"
+                useBlur={false}
+                className={`card center card-tone-${tones[idx % 3]} student-card--clickable`}
               >
-                <span className="icon student-avatar-wrap">
-                  <StaffAvatar
-                    src={p.image}
-                    name={t(p.title)}
-                    alt={t(p.title)}
-                    className="student-avatar"
-                  />
-                </span>
-                <h3>{t(p.title)}</h3>
-                <b>{t(p.category)}</b>
-                <p>{t(p.text)}</p>
-                 {/* <span className="staff-card__cta">
-                  {label(t, 'seeDetails', 'See Details')}
-                </span> */}
-              </button>
-            </BlurFilterItem>
-          );
-        })}
+                <button
+                  type="button"
+                  className="student-card-trigger"
+                  onClick={() => setSelectedStaff(p)}
+                >
+                  <span className="icon student-avatar-wrap">
+                    <StaffAvatar
+                      src={p.image}
+                      name={t(p.title)}
+                      alt={t(p.title)}
+                      className="student-avatar"
+                    />
+                  </span>
+                  <h3>{t(p.title)}</h3>
+                  <b>{t(p.category)}</b>
+                  <p>{t(p.text)}</p>
+                </button>
+              </BlurFilterItem>
+            );
+          })}
+        </ul>
       </BlurFilterGrid>
 
       <StaffModal

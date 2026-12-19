@@ -5,6 +5,7 @@ import PageHeader from '../components/common/PageHeader';
 import Section from '../components/common/Section';
 import FilterBar from '../components/common/FilterBar';
 import ActionButton from '../components/common/ActionButton';
+import AnimatedModal from '../components/common/AnimatedModal';
 import { BlurFilterGrid, BlurFilterItem } from '../components/common/MotionPrimitives';
 import useFilter from '../hooks/useFilter';
 import { directoryApi } from '../services/endpoints';
@@ -79,22 +80,17 @@ function StudentModal({ student, t, onClose }) {
     };
   }, [student, onClose]);
 
-  if (!student) return null;
-
-  const details = getStudentDetails(student, t);
+  const details = student ? getStudentDetails(student, t) : [];
 
   return (
-    <div
-      className="student-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
+    <AnimatedModal
+      open={Boolean(student)}
+      onClose={onClose}
       aria-labelledby="student-modal-title"
-      onClick={onClose}
+      panelClassName="card-tone-ivory student-modal"
     >
-      <div
-        className="card-tone-ivory student-modal"
-        onClick={(e) => e.stopPropagation()}
-      >
+      {student && (
+        <>
         <button
           type="button"
           className="student-modal__close"
@@ -126,8 +122,9 @@ function StudentModal({ student, t, onClose }) {
             </div>
           ))}
         </dl>
-      </div>
-    </div>
+        </>
+      )}
+    </AnimatedModal>
   );
 }
 
@@ -149,42 +146,44 @@ function StudentsContent({ students }) {
       <FilterBar {...filter} />
 
       <BlurFilterGrid
-        as="ul"
-        className="grid"
-        batchKey={filter.animBatch}
-        staggerStep={0.08}
+        as="div"
+        filterKey={filter.animBatch}
       >
-        {visibleStudents.map((s, idx) => {
-          const key = `${filter.animBatch}-${s.id ?? s.regCode ?? idx}`;
-          return (
-            <BlurFilterItem
-              key={key}
-              itemKey={key}
-              as="li"
-              className={`card center card-tone-${tones[idx % 3]} student-card--clickable`}
-            >
-              <button
-                type="button"
-                className="student-card-trigger"
-                onClick={() => setSelectedStudent(s)}
+        <ul className="grid">
+          {visibleStudents.map((s, idx) => {
+            const key = s.id ?? s.regCode ?? idx;
+            return (
+              <BlurFilterItem
+                key={key}
+                itemKey={key}
+                index={idx}
+                as="li"
+                useBlur={false}
+                className={`card center card-tone-${tones[idx % 3]} student-card--clickable`}
               >
-                <span className="icon student-avatar-wrap">
-                  <StudentAvatar
-                    src={s.image}
-                    name={t(s.title)}
-                    alt={t(s.title)}
-                    className="student-avatar"
-                  />
-                </span>
-                <h3>{t(s.title)}</h3>
-                <b>{t(s.category)}</b>
-                <p>
-                  {label(t, 'rollNo', 'Roll No')}: <bdi>{s.roll}</bdi> · {label(t, 'shift', 'Shift')}: <bdi>{s.shift ?? 'NA'}</bdi>
-                </p>
-              </button>
-            </BlurFilterItem>
-          );
-        })}
+                <button
+                  type="button"
+                  className="student-card-trigger"
+                  onClick={() => setSelectedStudent(s)}
+                >
+                  <span className="icon student-avatar-wrap">
+                    <StudentAvatar
+                      src={s.image}
+                      name={t(s.title)}
+                      alt={t(s.title)}
+                      className="student-avatar"
+                    />
+                  </span>
+                  <h3>{t(s.title)}</h3>
+                  <b>{t(s.category)}</b>
+                  <p>
+                    {label(t, 'rollNo', 'Roll No')}: <bdi>{s.roll}</bdi> · {label(t, 'shift', 'Shift')}: <bdi>{s.shift ?? 'NA'}</bdi>
+                  </p>
+                </button>
+              </BlurFilterItem>
+            );
+          })}
+        </ul>
       </BlurFilterGrid>
 
       <StudentModal
