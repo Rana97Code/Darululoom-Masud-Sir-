@@ -10,7 +10,7 @@ const tones = ['ivory', 'emerald', 'sand', 'sky'];
 
 function NoticeItem({ notice, index }) {
   const t = useT();
-  const id = notice.id ?? notice.slug ?? index;
+  const id = notice.slug ?? notice.id ?? index;
   const detailPath = `/notice-detail/${encodeURIComponent(id)}`;
   const title = notice.title ? t(notice.title) : '';
   const body = notice.body ?? notice.text ?? notice.summary ?? '';
@@ -26,7 +26,9 @@ function NoticeItem({ notice, index }) {
       </summary>
 
       <div className="acc-body">
-        {body && <p>{typeof body === 'string' ? t(body) : body}</p>}
+        {Array.isArray(body)
+          ? body.map((paragraph, i) => <p key={i}>{t(paragraph)}</p>)
+          : body && <p>{t(body)}</p>}
         <div className="notice-actions">
           <Link className="more-link" to={detailPath}>
             {t('seeDetails') !== 'seeDetails' ? t('seeDetails') : 'See Details'}

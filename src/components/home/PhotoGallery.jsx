@@ -43,10 +43,11 @@ export default function PhotoGallery({ tabs, photos }) {
         <div className="photos card-tone-ivory">
           {matched.map((p, idx) => {
             const key = p.id ?? p.image ?? idx;
+            const motionKey = `${tab ?? 'ALL'}-${key}`;
             return (
               <BlurFilterItem
-                key={key}
-                itemKey={key}
+                key={motionKey}
+                itemKey={motionKey}
                 index={idx}
                 className="photo-item"
                 softStart

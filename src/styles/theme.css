@@ -698,19 +698,18 @@ h2.left { color: var(--deep); font-weight: 700; margin-bottom: 16px; }
 .tile-title { padding: 14px 16px; font: inherit; font-weight: 600; font-size: 0.96rem; color: var(--deep); transition: color 0.22s ease; }
 .tile:hover .tile-title { color: var(--green); }
 
-.lightbox { position: fixed; inset: 0; z-index: 1200; background: rgba(5, 22, 18, 0.92); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; overscroll-behavior: contain; }
-.lightbox-box { position: relative; width: fit-content; min-width: 0; max-width: min(94vw, 1000px); max-height: 92dvh; margin: auto; background: #ffffff; border-radius: 16px; padding: 14px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; align-items: center; overflow: hidden; }
-.lightbox-media { width: fit-content; max-width: 100%; min-width: 0; height: auto; max-height: 82dvh; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 12px; background: #0d1714; }
-.lightbox-media img { display: block; margin: auto; max-width: min(88vw, 960px); max-height: min(78dvh, 760px); width: auto; height: auto; object-fit: contain; }
+.lightbox { position: fixed; inset: 0; z-index: 1200; background: rgba(5, 22, 18, 0.92); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 16px; overflow: hidden; overscroll-behavior: contain; }
+.lightbox-box { position: relative; width: min(96vw, 1280px); min-width: 0; max-width: calc(100vw - 32px); max-height: 94dvh; margin: 0 auto; background: #ffffff; border-radius: 16px; padding: 20px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+.lightbox-media { width: 100%; height: min(78dvh, 860px); max-height: calc(94dvh - 88px); min-width: 0; margin: 0 auto; display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: #0d1714; }
+.lightbox-media img { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; margin: auto; object-fit: contain; }
 .lightbox-close { position: absolute; top: 12px; inset-inline-end: 12px; z-index: 4; width: 42px; height: 42px; border: 2px solid #ffffff; border-radius: 50%; background: var(--green); color: #ffffff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); transition: background-color 0.2s ease, transform 0.2s ease; }
 .lightbox-close:hover { background: #c62828; transform: scale(1.08); }
 .lightbox-caption { margin: 10px 0 0; padding-inline: 12px; font-weight: 600; font-size: 1.05rem; color: var(--deep); text-align: center; flex-shrink: 0; }
 
 @media (max-width: 720px) {
-  .lightbox { padding: 12px; }
-  .lightbox-box { max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 10px; border-radius: 12px; }
-  .lightbox-media { max-height: 76dvh; }
-  .lightbox-media img { max-width: calc(100vw - 48px); max-height: 68dvh; }
+  .lightbox { padding: 10px; }
+  .lightbox-box { width: calc(100vw - 20px); max-width: calc(100vw - 20px); max-height: calc(100dvh - 20px); padding: 12px; border-radius: 12px; }
+  .lightbox-media { height: min(76dvh, 760px); max-height: calc(100dvh - 92px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -770,16 +769,17 @@ h2.left { color: var(--deep); font-weight: 700; margin-bottom: 16px; }
 
 .student-card--clickable { padding: 0; overflow: hidden; }
 .student-card-trigger { width: 100%; height: 100%; padding: 24px 18px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.student-avatar-wrap { display: inline-flex; align-items: center; justify-content: center; }
-.student-avatar-box { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; flex-shrink: 0; }
-.student-avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; display: block; }
-.student-avatar-initials { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; color: #ffffff; background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(1px); pointer-events: none; z-index: 1; }
+.student-avatar-wrap { display: inline-flex; width: auto; height: auto; margin: 0 0 8px; padding: 0; border: 0; border-radius: 0; background: transparent; align-items: center; justify-content: center; }
+.student-avatar-box { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 88px; height: 108px; flex-shrink: 0; overflow: hidden; border-radius: 12px; background: rgba(0, 0, 0, 0.06); }
+.student-avatar { width: 100%; height: 100%; border-radius: 12px; object-fit: cover; display: block; }
+.student-avatar-initials { position: absolute; inset: 0; border-radius: 12px; display: grid; place-items: center; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; color: #ffffff; background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(1px); pointer-events: none; z-index: 1; }
 .student-avatar-initials--lg { font-size: 1.15rem; }
 .student-modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; }
 .student-modal { position: relative; width: min(540px, 100%); max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; border-radius: 16px; padding: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25); }
 .student-modal__close { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.12); background: rgba(255, 255, 255, 0.85); display: grid; place-items: center; cursor: pointer; }
 .student-modal__header { display: flex; align-items: center; gap: 16px; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
-.student-modal__header .student-avatar-box, .student-modal__avatar, .student-modal__avatar-fallback { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.student-modal__header .student-avatar-box { width: 112px; height: 140px; border-radius: 14px; overflow: hidden; }
+.student-modal__avatar, .student-modal__avatar-fallback { width: 112px; height: 140px; border-radius: 14px; object-fit: cover; flex-shrink: 0; }
 .student-modal__avatar-fallback { display: inline-flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.06); }
 .student-modal__grid { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .student-modal__item { padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(0, 0, 0, 0.06); }

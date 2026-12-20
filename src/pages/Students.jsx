@@ -56,9 +56,9 @@ function StudentAvatar({ src, name, alt, className, badgeClassName = '' }) {
         loading="lazy"
         onError={() => setFailed(true)}
       />
-      <span className={`student-avatar-initials ${badgeClassName}`} aria-hidden="true">
+      {/* <span className={`student-avatar-initials ${badgeClassName}`} aria-hidden="true">
         {initials}
-      </span>
+      </span> */}
     </span>
   );
 }
@@ -152,10 +152,11 @@ function StudentsContent({ students }) {
         <ul className="grid">
           {visibleStudents.map((s, idx) => {
             const key = s.id ?? s.regCode ?? idx;
+            const motionKey = `${filter.animBatch}-${key}`;
             return (
               <BlurFilterItem
-                key={key}
-                itemKey={key}
+                key={motionKey}
+                itemKey={motionKey}
                 index={idx}
                 as="li"
                 useBlur={false}

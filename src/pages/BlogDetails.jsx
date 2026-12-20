@@ -33,7 +33,7 @@ export default function BlogDetails() {
               <aside className="card-tone-emerald">
                 <h3>{t('latestPosts')}</h3>
                 {postsQ.data?.filter((x) => String(x.id) !== String(id)).slice(0, 4).map((x) => (
-                  <Link key={x.id} to={`/blog/${x.id}`}>
+                  <Link key={x.id} to={`/blog/${encodeURIComponent(x.slug ?? x.id)}`}>
                     {t(x.title)}
                     <small><bdi>{x.date}</bdi></small>
                   </Link>

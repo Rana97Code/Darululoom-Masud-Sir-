@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Image, X, ZoomIn } from 'lucide-react';
 import Async from '../components/common/Async';
 import PageHeader from '../components/common/PageHeader';
@@ -80,10 +81,11 @@ function GalleryContent({ photos }) {
         <div className="grid gallery-grid">
           {visiblePhotos.map((p, idx) => {
             const itemKey = p.id != null ? `${p.id}-${idx}` : `${p.src ?? p.image ?? p.image_url ?? 'photo'}-${idx}`;
+            const motionKey = `${filter.animBatch}-${itemKey}`;
             return (
               <BlurFilterItem
-                key={itemKey}
-                itemKey={itemKey}
+                key={motionKey}
+                itemKey={motionKey}
                 as="button"
                 type="button"
                 index={idx}
@@ -128,34 +130,37 @@ function GalleryContent({ photos }) {
         </div>
       )}
 
-      <AnimatedModal
-        open={Boolean(open)}
-        onClose={() => setOpen(null)}
-        backdropClassName="lightbox"
-        panelClassName="lightbox-box"
-        aria-label={open ? t(open.title) : undefined}
-      >
-        {open && (
-          <>
-            <button
-              type="button"
-              className="lightbox-close"
-              autoFocus
-              onClick={() => setOpen(null)}
-              aria-label={t('close') !== 'close' ? t('close') : 'Close'}
-              title={t('close') !== 'close' ? t('close') : 'Close'}
-            >
-              <X size={22} />
-            </button>
+      {createPortal(
+        <AnimatedModal
+          open={Boolean(open)}
+          onClose={() => setOpen(null)}
+          backdropClassName="lightbox"
+          panelClassName="lightbox-box"
+          aria-label={open ? t(open.title) : undefined}
+        >
+          {open && (
+            <>
+              <button
+                type="button"
+                className="lightbox-close"
+                autoFocus
+                onClick={() => setOpen(null)}
+                aria-label={t('close') !== 'close' ? t('close') : 'Close'}
+                title={t('close') !== 'close' ? t('close') : 'Close'}
+              >
+                <X size={22} />
+              </button>
 
-            <div className="lightbox-media">
-              <Photo p={open} eager />
-            </div>
+              <div className="lightbox-media">
+                <Photo p={open} eager />
+              </div>
 
-            <p className="lightbox-caption">{t(open.title)}</p>
-          </>
-        )}
-      </AnimatedModal>
+              <p className="lightbox-caption">{t(open.title)}</p>
+            </>
+          )}
+        </AnimatedModal>,
+        document.body
+      )}
     </>
   );
 }

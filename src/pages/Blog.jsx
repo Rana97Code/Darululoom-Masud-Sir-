@@ -46,10 +46,11 @@ function BlogContent({ posts }) {
         <div className="bgrid">
           {visiblePosts.map((p, idx) => {
             const key = p.id ?? `post-${idx}`;
+            const motionKey = `${filter.animBatch}-${key}`;
             return (
               <BlurFilterItem
-                key={key}
-                itemKey={key}
+                key={motionKey}
+                itemKey={motionKey}
                 index={idx}
                 useBlur={false}
               >

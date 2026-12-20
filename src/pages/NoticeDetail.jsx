@@ -32,7 +32,7 @@ export default function NoticeDetail() {
               <aside className="card-tone-emerald">
                 <h3>{t('latestNotices')}</h3>
                 {allQ.data?.filter((x) => String(x.id) !== String(n.id)).slice(0, 5).map((x) => (
-                  <Link key={x.id} to={`/notice-detail/${x.id}`}>
+                  <Link key={x.id} to={`/notice-detail/${encodeURIComponent(x.slug ?? x.id)}`}>
                     {t(x.title)}
                     <small><bdi>{x.date}</bdi></small>
                   </Link>

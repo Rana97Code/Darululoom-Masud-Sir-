@@ -9,8 +9,8 @@ import ActionButton from '../common/ActionButton';
 import useT from '../../hooks/useT';
 
 const langs = [
-  ['bn', 'বাংলা'],
   ['en', 'English'],
+  ['bn', 'বাংলা'],
   ['ar', 'العربية'],
 ];
 

@@ -3,7 +3,7 @@ import useT from '../../hooks/useT';
 export default function TeamCard({
   name,
   role,
-  image = '/images/person.svg',
+  image,
   className = '',
 }) {
   const t = useT();

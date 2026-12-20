@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router';
 import Async from '../components/common/Async';
 import Section from '../components/common/Section';
 import Carousel from '../components/common/Carousel';
@@ -13,15 +12,12 @@ import useT from '../hooks/useT';
 
 const HERO_SLIDE_INTERVAL_MS = 4500;
 
-function HeroSlider({ hero, fallbackSlides = [] }) {
+function HeroSlider({ hero = [] }) {
   const t = useT();
 
   const slides = useMemo(() => {
-    const raw = Array.isArray(hero?.images) && hero.images.length
-      ? hero.images
-      : [hero?.image, ...fallbackSlides];
-    return [...new Set(raw.filter(Boolean))];
-  }, [hero, fallbackSlides]);
+    return Array.isArray(hero) ? hero.filter((slide) => slide?.image_url) : [];
+  }, [hero]);
 
   const [activeIdx, setActiveIdx] = useState(0);
 
@@ -40,19 +36,19 @@ function HeroSlider({ hero, fallbackSlides = [] }) {
   return (
     <section className="heroban heroban-slider">
       <div className="heroban-slides" aria-hidden="true">
-        {slides.map((src, idx) => (
+        {slides.map((slide, idx) => (
           <div
-            key={`${src}-${idx}`}
+            key={`${slide.image_url}-${idx}`}
             className={`heroban-slide${idx === activeIdx ? ' is-active' : ''}`}
-            style={{ backgroundImage: `url(${src})` }}
+            style={{ backgroundImage: `url(${slide.image_url})` }}
           />
         ))}
         <div className="heroban-overlay" />
       </div>
 
       <ScrollReveal immediate className="wrap hero-reveal heroban-content">
-        <h1>{t(hero.title)}</h1>
-        <p>{t(hero.text)}</p>
+        <h1>{t(slides[activeIdx]?.title)}</h1>
+        <p>{t(slides[activeIdx]?.text)}</p>
       </ScrollReveal>
 
       {slides.length > 1 && (
@@ -81,19 +77,13 @@ export default function Home() {
   const facilitiesQ = useAsyncData(homeApi.getFacilities, []);
   const noticesQ = useAsyncData(homeApi.getNotices, []);
   const eventsQ = useAsyncData(homeApi.getEvents, []);
-  const programsQ = useAsyncData(homeApi.getPrograms, []);
   const galleryQ = useAsyncData(homeApi.getGallery, []);
   const statsQ = useAsyncData(homeApi.getStats, []);
-
-  const fallbackSlides = [
-    ...(programsQ.data || []).map((p) => p.image),
-    ...(galleryQ.data?.photos || []).map((p) => p.image),
-  ].filter(Boolean);
 
   return (
     <>
       <Async query={heroQ}>
-        {(hero) => <HeroSlider hero={hero} fallbackSlides={fallbackSlides} />}
+        {(hero) => <HeroSlider hero={hero} />}
       </Async>
 
       <ScrollReveal>
@@ -126,33 +116,6 @@ export default function Home() {
               {(events) => <NoticeBoard title="latestEvents" items={events} tone="sky" />}
             </Async>
           </div>
-        </Section>
-      </ScrollReveal>
-
-      <ScrollReveal delay={80}>
-        <Section title="ourPrograms" tint>
-          <Async query={programsQ}>
-            {(programs) => (
-              <Carousel>
-                {programs.map((p, i) => (
-                  <article
-                    key={p.id ?? i}
-                    className={`slide third pcard card-tone-${['emerald', 'sky', 'sand'][i % 3]}`}
-                  >
-                    {p.image ? (
-                      <img src={p.image} alt={t(p.title)} loading="lazy" decoding="async" />
-                    ) : (
-                      <div className="noimg">{t('noImage')}</div>
-                    )}
-                    <h3>{t(p.title)}</h3>
-                    <Link className="btn solid" to="/admission">
-                      {t('admissionInfo')}
-                    </Link>
-                  </article>
-                ))}
-              </Carousel>
-            )}
-          </Async>
         </Section>
       </ScrollReveal>
 

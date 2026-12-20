@@ -43,17 +43,17 @@ function StaffAvatar({ src, name, alt, className, badgeClassName = '' }) {
         loading="lazy"
         onError={() => setFailed(true)}
       />
-      <span className={`student-avatar-initials ${badgeClassName}`} aria-hidden="true">
-        {initials}
-      </span>
+      {/* <span className={`student-avatar-initials ${badgeClassName}`} aria-hidden="true">
+        {initials} 
+      </span> */}
     </span>
   );
 }
 
 function getStaffDetails(member, t) {
   const entries = [
-    { key: 'department', fallback: 'Department', value: t(member.category) },
-    { key: 'designation', fallback: 'Designation', value: member.designation ? t(member.designation) : null },
+    { key: 'department', fallback: 'Department', value: member.department ? t(member.department) : null },
+    { key: 'designation', fallback: 'Designation', value: member.designation && member.designation !== member.category ? t(member.designation) : null },
     { key: 'idCode', fallback: 'ID / Code', value: member.regCode ?? member.code ?? member.id },
     { key: 'shift', fallback: 'Shift', value: member.shift },
     { key: 'bloodGroup', fallback: 'Blood Group', value: member.bloodGroup },
@@ -160,10 +160,11 @@ function StaffContent({ staff }) {
         <ul className="grid">
           {visibleStaff.map((p, idx) => {
             const key = p.id ?? idx;
+            const motionKey = `${filter.animBatch}-${key}`;
             return (
               <BlurFilterItem
-                key={key}
-                itemKey={key}
+                key={motionKey}
+                itemKey={motionKey}
                 index={idx}
                 as="li"
                 useBlur={false}

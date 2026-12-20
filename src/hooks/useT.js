@@ -2,8 +2,8 @@ import { useSelector } from 'react-redux';
 import { uiText } from '../data/content';
 
 export default function useT() {
-  const lang = useSelector((s) => s.ui.lang) || 'bn';
-  const idx = { bn: 0, en: 1, ar: 2 }[lang] ?? 1;
+  const lang = useSelector((s) => s.ui.lang) || 'en';
+  const idx = { en: 0, bn: 1, ar: 2 }[lang] ?? 0;
 
   const t = (v) => {
     if (v === null || v === undefined) return '';

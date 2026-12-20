@@ -54,7 +54,7 @@ export default function Contact() {
           <div className="split">
             <InquiryForm
               subject="CONTACT"
-              fields={[['nameLabel'], ['phoneLabel', 'tel'], ['messageLabel', 'textarea']]}
+              fields={ [['nameLabel', 'text', 'name'], ['mailLabel', 'text', 'email'], ['subjectLabel', 'text', 'subject'], ['messageLabel', 'textarea', 'message']] }
             />
             <iframe title="Map of the area" src={map} loading="lazy" />
           </div>
