@@ -13,7 +13,7 @@ import { useAsyncData } from '../hooks/useAsyncData';
 import useT from '../hooks/useT';
 
 const tones = ['emerald', 'sky', 'sand'];
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 12;
 const DEFAULT_AVATAR = '/images/person.svg';
 
 const label = (t, key, fallback) => (t(key) !== key ? t(key) : fallback);
@@ -29,9 +29,8 @@ function getInitials(name = '') {
   return Array.from(cleaned).slice(0, 2).join('').toUpperCase();
 }
 
-function StaffAvatar({ src, name, alt, className, badgeClassName = '' }) {
+function StaffAvatar({ src, name, alt, className }) {
   const [failed, setFailed] = useState(false);
-  const initials = getInitials(name ?? alt);
   const resolvedSrc = !failed && src ? src : DEFAULT_AVATAR;
 
   return (
@@ -44,7 +43,7 @@ function StaffAvatar({ src, name, alt, className, badgeClassName = '' }) {
         onError={() => setFailed(true)}
       />
       {/* <span className={`student-avatar-initials ${badgeClassName}`} aria-hidden="true">
-        {initials} 
+        {initials}
       </span> */}
     </span>
   );
@@ -141,7 +140,7 @@ function StaffContent({ staff }) {
   const [selectedStaff, setSelectedStaff] = useState(null);
   const t = useT();
 
-  // Reset pagination to 15 whenever filter results change
+  // Reset pagination to 12 whenever filter results change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
   }, [filter.animBatch]);
@@ -157,7 +156,7 @@ function StaffContent({ staff }) {
         as="div"
         filterKey={filter.animBatch}
       >
-        <ul className="grid">
+        <ul className="grid profile-grid">
           {visibleStaff.map((p, idx) => {
             const key = p.id ?? idx;
             const motionKey = `${filter.animBatch}-${key}`;

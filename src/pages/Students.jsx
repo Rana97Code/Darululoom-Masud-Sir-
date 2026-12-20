@@ -13,7 +13,7 @@ import { useAsyncData } from '../hooks/useAsyncData';
 import useT from '../hooks/useT';
 
 const tones = ['emerald', 'sky', 'sand'];
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 12;
 const DEFAULT_AVATAR = '/images/person.svg';
 
 const label = (t, key, fallback) => (t(key) !== key ? t(key) : fallback);
@@ -149,7 +149,7 @@ function StudentsContent({ students }) {
         as="div"
         filterKey={filter.animBatch}
       >
-        <ul className="grid">
+        <ul className="grid profile-grid">
           {visibleStudents.map((s, idx) => {
             const key = s.id ?? s.regCode ?? idx;
             const motionKey = `${filter.animBatch}-${key}`;

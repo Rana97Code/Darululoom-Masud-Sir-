@@ -12,7 +12,7 @@ import { contentApi } from '../services/endpoints';
 import { useAsyncData } from '../hooks/useAsyncData';
 import useT from '../hooks/useT';
 
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 12;
 
 function BlogContent({ posts }) {
   const normalizedPosts = Array.isArray(posts)
@@ -37,7 +37,7 @@ function BlogContent({ posts }) {
 
   return (
     <>
-      <FilterBar {...filter} />
+      {/* <FilterBar {...filter} /> */}
 
       <BlurFilterGrid
         as="div"
@@ -62,9 +62,7 @@ function BlogContent({ posts }) {
       </BlurFilterGrid>
 
       {found.length === 0 && !filter.isFiltering && (
-        <p className="empty-msg">
-          {t('noResults') !== 'noResults' ? t('noResults') : 'No posts found.'}
-        </p>
+        <p className="empty-msg">{t('noDataFound')}</p>
       )}
 
       {hasMore && (

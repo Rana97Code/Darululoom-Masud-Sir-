@@ -12,6 +12,33 @@ import useT from '../hooks/useT';
 
 const HERO_SLIDE_INTERVAL_MS = 4500;
 
+function HeroSlide({ slide, index, active }) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div className={`heroban-slide${active ? ' is-active' : ''}`}>
+      {!loaded && (
+        <div
+          className={`hero-image-skeleton${failed ? ' is-failed' : ''}`}
+          aria-hidden="true"
+        />
+      )}
+      <img
+        className={`heroban-image${loaded ? ' is-loaded' : ''}`}
+        src={slide.image_url}
+        alt=""
+        aria-hidden="true"
+        loading={index === 0 ? 'eager' : 'lazy'}
+        fetchPriority={index === 0 ? 'high' : 'auto'}
+        decoding="async"
+        onLoad={() => setLoaded(true)}
+        onError={() => setFailed(true)}
+      />
+    </div>
+  );
+}
+
 function HeroSlider({ hero = [] }) {
   const t = useT();
 
@@ -37,10 +64,11 @@ function HeroSlider({ hero = [] }) {
     <section className="heroban heroban-slider">
       <div className="heroban-slides" aria-hidden="true">
         {slides.map((slide, idx) => (
-          <div
+          <HeroSlide
             key={`${slide.image_url}-${idx}`}
-            className={`heroban-slide${idx === activeIdx ? ' is-active' : ''}`}
-            style={{ backgroundImage: `url(${slide.image_url})` }}
+            slide={slide}
+            index={idx}
+            active={idx === activeIdx}
           />
         ))}
         <div className="heroban-overlay" />
@@ -82,9 +110,25 @@ export default function Home() {
 
   return (
     <>
-      <Async query={heroQ}>
-        {(hero) => <HeroSlider hero={hero} />}
-      </Async>
+      {heroQ.isLoading ? (
+        <section
+          className="heroban heroban-slider"
+          role="status"
+          aria-label={t('loading')}
+          aria-busy="true"
+        >
+          <div className="heroban-slides" aria-hidden="true">
+            <div className="heroban-slide is-active">
+              <div className="hero-image-skeleton" />
+            </div>
+            <div className="heroban-overlay" />
+          </div>
+        </section>
+      ) : (
+        <Async query={heroQ}>
+          {(hero) => <HeroSlider hero={hero} />}
+        </Async>
+      )}
 
       <ScrollReveal>
         <Section title="ourFacilities" tint>

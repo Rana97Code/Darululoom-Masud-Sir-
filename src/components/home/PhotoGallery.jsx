@@ -1,10 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import ActionButton from '../common/ActionButton';
 import { BlurFilterGrid, BlurFilterItem } from '../common/MotionPrimitives';
 import useT from '../../hooks/useT';
 
+const PAGE_SIZE = 12;
+
 export default function PhotoGallery({ tabs, photos }) {
   const [tab, setTab] = useState(null);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const t = useT();
 
   const matched = useMemo(
@@ -15,6 +18,13 @@ export default function PhotoGallery({ tabs, photos }) {
   const handleTabClick = (id) => {
     setTab((current) => (id === current ? null : id));
   };
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [tab]);
+
+  const visiblePhotos = matched.slice(0, visibleCount);
+  const hasMore = visibleCount < matched.length;
 
   return (
     <>
@@ -40,8 +50,8 @@ export default function PhotoGallery({ tabs, photos }) {
         as="div"
         filterKey={tab ?? 'ALL'}
       >
-        <div className="photos card-tone-ivory">
-          {matched.map((p, idx) => {
+        <div className={`photos card-tone-ivory${visiblePhotos.length <= 4 ? ' is-short' : ''}`}>
+          {visiblePhotos.map((p, idx) => {
             const key = p.id ?? p.image ?? idx;
             const motionKey = `${tab ?? 'ALL'}-${key}`;
             return (
@@ -66,6 +76,20 @@ export default function PhotoGallery({ tabs, photos }) {
           })}
         </div>
       </BlurFilterGrid>
+
+      {matched.length === 0 && <p className="empty-msg">{t('noDataFound')}</p>}
+
+      {hasMore && (
+        <div className="center" style={{ marginTop: 28 }}>
+          <ActionButton
+            variant="outline"
+            effect="fade-click"
+            onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+          >
+            {t('showMore') !== 'showMore' ? t('showMore') : 'Load More'}
+          </ActionButton>
+        </div>
+      )}
     </>
   );
 }

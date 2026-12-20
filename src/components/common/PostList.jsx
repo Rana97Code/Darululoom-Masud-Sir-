@@ -66,7 +66,7 @@ export default function PostList({ posts, className }) {
           );
         })}
       </BlurFilterGrid>
-      {!filter.isFiltering && !filter.found.length && <p className="empty-msg">{t('noMatch')}</p>}
+      {!filter.isFiltering && !filter.found.length && <p className="empty-msg">{t('noDataFound')}</p>}
     </>
   );
 }

@@ -14,7 +14,7 @@ import { directoryApi } from '../services/endpoints';
 import { useAsyncData } from '../hooks/useAsyncData';
 import useT from '../hooks/useT';
 
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 12;
 
 function Photo({ p, eager = false }) {
   const t = useT();
@@ -43,7 +43,7 @@ function GalleryContent({ photos }) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const t = useT();
 
-  // Reset pagination to 15 and close any stale lightbox whenever filter/batch changes
+  // Reset pagination to 12 and close any stale lightbox whenever filter/batch changes
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
     setOpen(null);
@@ -78,7 +78,7 @@ function GalleryContent({ photos }) {
         as="div"
         filterKey={filter.animBatch}
       >
-        <div className="grid gallery-grid">
+        <div className={`gallery-grid${visiblePhotos.length <= 4 ? ' is-short' : ''}`}>
           {visiblePhotos.map((p, idx) => {
             const itemKey = p.id != null ? `${p.id}-${idx}` : `${p.src ?? p.image ?? p.image_url ?? 'photo'}-${idx}`;
             const motionKey = `${filter.animBatch}-${itemKey}`;
@@ -101,7 +101,6 @@ function GalleryContent({ photos }) {
                     <ZoomIn size={18} />
                   </span>
                 </div>
-                <span className="tile-title">{t(p.title)}</span>
               </BlurFilterItem>
             );
           })}
@@ -109,9 +108,7 @@ function GalleryContent({ photos }) {
       </BlurFilterGrid>
 
       {!filter.isFiltering && filteredPhotos.length === 0 && (
-        <p className="empty-msg">
-          {t('noMatch') !== 'noMatch' ? t('noMatch') : 'No photos found.'}
-        </p>
+        <p className="empty-msg">{t('noDataFound')}</p>
       )}
 
       {hasMore && (
